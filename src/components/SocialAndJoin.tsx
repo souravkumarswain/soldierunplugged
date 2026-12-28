@@ -90,52 +90,52 @@ export function SocialAndJoin({ onOpenLightbox }: SocialAndJoinProps) {
           </div>
 
           {/* Exact Social Handles */}
-          <div className="mt-12">
-            <p className="text-xs uppercase tracking-[0.14em] text-[#E5B352] font-medium mb-4">
+          <div className="mt-8 sm:mt-12">
+            <p className="text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[#E5B352] font-medium mb-2.5 sm:mb-4">
               Social Media Handles
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4">
               <a
                 href={SOCIAL_LINKS.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hairline-card rounded-lg p-6 sm:p-7 flex items-start justify-between gap-4 hover:border-[#E5B352]/50 transition-colors group"
+                className="hairline-card rounded-lg px-4 py-3.5 sm:p-7 flex items-start justify-between gap-3 hover:border-[#E5B352]/50 transition-colors group"
               >
-                <div>
-                  <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#9A8D81]">
-                    <Instagram className="w-4 h-4 text-[#E5B352]" />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[#9A8D81]">
+                    <Instagram className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#E5B352] shrink-0" />
                     Instagram
                   </div>
-                  <div className="font-display text-2xl sm:text-3xl font-bold text-[#F5F1EA] mt-2 tracking-wide">
+                  <div className="font-display text-lg sm:text-3xl font-bold text-[#F5F1EA] mt-1 sm:mt-2 tracking-wide leading-tight">
                     {SOCIAL_LINKS.instagramHandle}
                   </div>
-                  <p className="text-sm text-[#C9BFB4] mt-2">
+                  <p className="text-xs sm:text-sm text-[#C9BFB4] mt-1 sm:mt-2 leading-snug">
                     A copy of this brochure is also available in the bio link of this ID.
                   </p>
                 </div>
-                <ExternalLink className="w-5 h-5 text-[#9A8D81] group-hover:text-[#E5B352] shrink-0 mt-1 transition-colors" />
+                <ExternalLink className="w-4 h-4 sm:w-5 sm:h-5 text-[#9A8D81] group-hover:text-[#E5B352] shrink-0 mt-0.5 sm:mt-1 transition-colors" />
               </a>
 
               <a
                 href={SOCIAL_LINKS.youtubeChannel}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hairline-card rounded-lg p-6 sm:p-7 flex items-start justify-between gap-4 hover:border-[#E5B352]/50 transition-colors group"
+                className="hairline-card rounded-lg px-4 py-3.5 sm:p-7 flex items-start justify-between gap-3 hover:border-[#E5B352]/50 transition-colors group"
               >
-                <div>
-                  <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#9A8D81]">
-                    <Youtube className="w-4 h-4 text-[#E5B352]" />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[#9A8D81]">
+                    <Youtube className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#E5B352] shrink-0" />
                     YouTube
                   </div>
-                  <div className="font-display text-2xl sm:text-3xl font-bold text-[#F5F1EA] mt-2 tracking-wide">
+                  <div className="font-display text-lg sm:text-3xl font-bold text-[#F5F1EA] mt-1 sm:mt-2 tracking-wide leading-tight">
                     ‘Soldier Unplugged’
                   </div>
-                  <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#E5B352] mt-2 group-hover:underline">
+                  <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#E5B352] mt-1 sm:mt-2 group-hover:underline">
                     Tap here to view
-                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current" />
                   </div>
                 </div>
-                <ExternalLink className="w-5 h-5 text-[#9A8D81] group-hover:text-[#E5B352] shrink-0 mt-1 transition-colors" />
+                <ExternalLink className="w-4 h-4 sm:w-5 sm:h-5 text-[#9A8D81] group-hover:text-[#E5B352] shrink-0 mt-0.5 sm:mt-1 transition-colors" />
               </a>
             </div>
           </div>

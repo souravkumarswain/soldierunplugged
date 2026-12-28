@@ -19,23 +19,25 @@ export function HeroAndVision({
       {/* PAGE 1: HERO */}
       <section
         id="top"
-        className="relative min-h-[100svh] flex flex-col justify-end overflow-hidden bg-gradient-to-b from-[#2A0E12] via-[#170C0D] to-[#100B0A] pt-20 pb-12 sm:pb-16"
+        className="relative min-h-[100svh] flex flex-col justify-end overflow-hidden bg-gradient-to-b from-[#2A0E12] via-[#170C0D] to-[#100B0A] pt-[36svh] sm:pt-24 pb-16 sm:pb-16"
       >
-        {/* Dramatic full-bleed background portrait positioned right on desktop */}
+        {/* Dramatic background portrait properly framed on both mobile & desktop */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <img
             src="/assets/brochure/hero_portrait.jpg"
             alt="Col Rajeev Bharwan inspecting a traditional kukri"
             referrerPolicy="no-referrer"
-            className="absolute top-12 sm:top-6 right-0 sm:right-[2%] lg:right-[6%] h-[62%] sm:h-[78%] lg:h-[86%] w-auto max-w-none object-contain object-right-top opacity-95"
+            className="absolute top-12 left-1/2 -translate-x-1/2 w-[112%] sm:w-[88%] md:w-auto h-[54svh] sm:h-[68svh] md:h-[82%] lg:h-[88%] md:left-auto md:translate-x-0 md:top-6 md:right-[1%] lg:right-[5%] max-w-none object-contain object-top md:object-right-top opacity-95"
           />
-          {/* Measured dark scrims for crystal-clear legibility on both mobile & desktop */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#100B0A] via-[#100B0A]/70 to-transparent" />
+          {/* Subtle top/edge fade to blend portrait smoothly with backdrop on mobile */}
+          <div className="md:hidden absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#100B0A]/80 to-transparent" />
+          <div className="md:hidden absolute inset-0 bg-gradient-to-t from-[#100B0A] from-42% via-[#100B0A]/55 via-62% to-transparent" />
+          {/* Measured dark scrims for crystal-clear legibility on tablet/desktop */}
+          <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-[#100B0A] via-[#100B0A]/65 to-transparent" />
           <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#100B0A] via-[#100B0A]/65 to-transparent" />
-          <div className="md:hidden absolute inset-0 bg-gradient-to-b from-[#100B0A]/40 via-[#100B0A]/30 to-[#100B0A]" />
         </div>
 
-        <div className="relative z-10 max-w-6xl mx-auto w-full px-4 sm:px-6 flex flex-col gap-7 sm:gap-9">
+        <div className="relative z-10 max-w-6xl mx-auto w-full px-4 sm:px-6 flex flex-col gap-6 sm:gap-9">
           {/* Emblem & Compass Cards — Exact artwork from PDF Page 1 */}
           <div className="hidden sm:flex items-center gap-4 pt-6">
             <SafeImage
@@ -66,13 +68,7 @@ export function HeroAndVision({
 
           {/* Primary Headline Lockup */}
           <div className="max-w-3xl">
-            <div className="flex items-center gap-2.5 text-xs sm:text-sm font-medium tracking-[0.14em] uppercase text-[#E5B352] mb-3">
-              <img
-                src="/assets/brochure/logo.png"
-                alt=""
-                className="w-6 h-6 rounded-full sm:hidden"
-                aria-hidden="true"
-              />
+            <div className="hidden sm:flex items-center gap-2.5 text-sm font-medium tracking-[0.14em] uppercase text-[#E5B352] mb-3">
               <span>Believe You Can</span>
               <span aria-hidden="true">·</span>
               <span>Kaithali, Himachal Pradesh</span>
