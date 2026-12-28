@@ -22,7 +22,13 @@
     background-color: #100b0a;
     color: #f5f1ea;
     font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  section[id] {
+    scroll-margin-top: 4rem;
   }
 
   body {

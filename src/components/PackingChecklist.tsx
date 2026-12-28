@@ -63,17 +63,17 @@ export function PackingChecklist() {
   const progressPct = Math.round((checkedIds.length / PACKING_ITEMS.length) * 100);
 
   return (
-    <section id="checklist" className="py-20 sm:py-28 bg-[#120D0B] border-t border-white/5">
+    <section id="checklist" className="py-12 sm:py-16 bg-[#120D0B] border-t border-white/5">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <p className="text-xs uppercase tracking-[0.14em] text-[#E5B352] font-medium">
               10. Pack Like You Mean It
             </p>
-            <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-2">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-1.5">
               Administrative Guidelines
             </h2>
-            <div className="section-rule mt-4 mb-4" />
+            <div className="section-rule mt-3 mb-3" />
             <p className="text-[15px] sm:text-base text-[#D8CFC6] max-w-2xl">
               To ensure a smooth, disciplined, and comfortable training experience, kindly bring
               the following essentials. Tap items to track your bag right on this device.
@@ -141,7 +141,7 @@ export function PackingChecklist() {
         </div>
 
         {/* Interactive Checklist */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-2.5 mt-4">
           {visibleItems.map((item) => {
             const checked = checkedIds.includes(item.id);
             return (
@@ -149,7 +149,7 @@ export function PackingChecklist() {
                 key={item.id}
                 type="button"
                 onClick={() => toggleItem(item.id)}
-                className={`w-full text-left flex items-start gap-3.5 p-4 rounded-lg border transition-colors cursor-pointer ${
+                className={`w-full text-left flex items-start gap-3 p-3 rounded-lg border transition-colors cursor-pointer ${
                   checked
                     ? 'bg-[#1F1814] border-[#E5B352]/50'
                     : 'bg-[#181210] border-white/10 hover:border-[#E5B352]/35'
@@ -178,21 +178,21 @@ export function PackingChecklist() {
         </div>
 
         {/* One Week Before & Arrival/Dispersal */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-10">
-          <div className="hairline-card rounded-lg p-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-7">
+          <div className="hairline-card rounded-lg p-4 sm:p-5">
             <h3 className="text-xs uppercase tracking-[0.16em] text-[#E5B352] font-semibold">
               One Week Before
             </h3>
-            <p className="text-sm sm:text-[15px] text-[#D8CFC6] leading-relaxed mt-3">
+            <p className="text-sm text-[#D8CFC6] leading-relaxed mt-2">
               A Google Meet will be conducted with enrolled students for travel coordination and
               further instructions, as well as addressing parents’ or students’ queries.
             </p>
           </div>
-          <div className="hairline-card rounded-lg p-6">
+          <div className="hairline-card rounded-lg p-4 sm:p-5">
             <h3 className="text-xs uppercase tracking-[0.16em] text-[#E5B352] font-semibold">
               Arrival &amp; Dispersal
             </h3>
-            <p className="text-sm sm:text-[15px] text-[#D8CFC6] leading-relaxed mt-3">
+            <p className="text-sm text-[#D8CFC6] leading-relaxed mt-2">
               Arrival Date is the 1st day of the course. Dispersal will be done by 9:00 am on last
               day of that course, therefore kindly make travel arrangements accordingly.
             </p>
@@ -200,7 +200,7 @@ export function PackingChecklist() {
         </div>
 
         {/* Final Instruction Crimson Banner */}
-        <div className="mt-8 rounded-lg bg-[#821D2A] px-6 sm:px-10 py-7 text-center">
+        <div className="mt-6 rounded-lg bg-[#821D2A] px-5 sm:px-8 py-5 text-center">
           <p className="text-xs uppercase tracking-[0.16em] text-[#F5F1EA]/85 font-semibold">
             Final Instruction
           </p>

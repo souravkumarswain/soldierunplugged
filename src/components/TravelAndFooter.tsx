@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
+  ArrowUp,
   ExternalLink,
   FileDown,
   Instagram,
@@ -26,14 +27,26 @@ interface TravelAndFooterProps {
 
 export function TravelAndFooter({ selectedBatch, onOpenLightbox }: TravelAndFooterProps) {
   const [activeStopId, setActiveStopId] = useState('kaithali');
+  const [showTop, setShowTop] = useState(false);
   const activeStop = ROUTE_STOPS.find((s) => s.id === activeStopId) || ROUTE_STOPS[ROUTE_STOPS.length - 1];
+
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 700);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <>
       {/* PAGE 13: TRAVEL DIRECTIONS */}
       <section id="travel" className="relative bg-[#100B0A] border-t border-white/5 overflow-hidden">
         {/* Himalayan campus photo banner */}
-        <div className="relative h-56 sm:h-72 lg:h-80 w-full overflow-hidden">
+        <div className="relative h-36 sm:h-48 lg:h-56 w-full overflow-hidden">
           <SafeImage
             src="/assets/brochure/campus_mountain.jpg"
             alt="Soldier Unplugged mountain campus at Kaithali, Himachal Pradesh"
@@ -43,14 +56,14 @@ export function TravelAndFooter({ selectedBatch, onOpenLightbox }: TravelAndFoot
           <div className="absolute inset-0 bg-gradient-to-t from-[#100B0A] via-[#100B0A]/25 to-transparent" />
         </div>
 
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-20 sm:pb-24 -mt-12 relative z-10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-12 sm:pb-16 -mt-9 relative z-10">
           <p className="text-xs uppercase tracking-[0.14em] text-[#E5B352] font-medium">
             13. The Road Home
           </p>
-          <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-2">
+          <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-1.5">
             Travel Directions
           </h2>
-          <div className="section-rule mt-4 mb-10" />
+          <div className="section-rule mt-3 mb-6" />
 
           {/* Address + Google Maps CTA */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pb-10 border-b border-white/10">
@@ -102,7 +115,7 @@ export function TravelAndFooter({ selectedBatch, onOpenLightbox }: TravelAndFoot
           </div>
 
           {/* Interactive Route Trail: Ambala -> Kaithali */}
-          <div className="mt-12">
+          <div className="mt-8">
             <p className="text-xs uppercase tracking-[0.14em] text-[#E5B352] font-semibold mb-4">
               How To Navigate — Tap Any Stop
             </p>
@@ -196,11 +209,11 @@ export function TravelAndFooter({ selectedBatch, onOpenLightbox }: TravelAndFoot
           </div>
 
           {/* Aadhya Painting Testimonial Card */}
-          <div className="mt-12 hairline-card rounded-lg p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
+          <div className="mt-8 hairline-card rounded-lg p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5 sm:gap-7">
             <SafeImage
               src="/assets/brochure/aadhya_painting.jpg"
               alt="Watercolor painting of Col Rajeev Bharwan with 3-year-old Aadhya"
-              className="w-32 sm:w-36 aspect-[2/3] rounded border border-white/10 shrink-0"
+              className="w-24 sm:w-32 aspect-[2/3] rounded border border-white/10 shrink-0"
               imgClassName="w-full h-full object-cover"
               onClick={() =>
                 onOpenLightbox({
@@ -214,17 +227,17 @@ export function TravelAndFooter({ selectedBatch, onOpenLightbox }: TravelAndFoot
               <p className="text-xs uppercase tracking-[0.16em] text-[#E5B352] font-semibold">
                 Ghar
               </p>
-              <blockquote className="font-display text-2xl sm:text-4xl font-semibold text-[#F5F1EA] mt-2 leading-snug">
+              <blockquote className="font-display text-xl sm:text-3xl font-semibold text-[#F5F1EA] mt-1.5 leading-snug">
                 “यह स्कूल (school) भी है, और घर (ghar) भी है”
               </blockquote>
-              <p className="text-sm text-[#C9BFB4] mt-3">– Aadhya (a 3 yr old, Batch 35)</p>
+              <p className="text-xs sm:text-sm text-[#C9BFB4] mt-2">– Aadhya (a 3 yr old, Batch 35)</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* QUIET FOOTER */}
-      <footer className="bg-[#0C0807] border-t border-white/10 pt-14 pb-24 md:pb-14">
+      <footer className="bg-[#0C0807] border-t border-white/10 pt-10 pb-20 md:pb-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           <div className="flex items-center gap-3.5">
             <img
@@ -303,11 +316,27 @@ export function TravelAndFooter({ selectedBatch, onOpenLightbox }: TravelAndFoot
         </a>
         <a
           href="#enroll"
+          onClick={(e) => {
+            e.preventDefault();
+            document.querySelector('#enroll')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}
           className="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider bg-[#E5B352] text-[#100B0A] active:bg-[#F0C46C]"
         >
           Enroll {selectedBatch.label}
         </a>
       </div>
+
+      {/* Smooth Scroll-to-Top Control */}
+      {showTop && (
+        <button
+          type="button"
+          onClick={scrollToTop}
+          aria-label="Scroll back to top"
+          className="fixed right-4 bottom-16 md:bottom-6 z-30 w-10 h-10 rounded-full bg-[#1F1715]/95 border border-[#E5B352]/50 text-[#E5B352] flex items-center justify-center shadow-lg hover:bg-[#E5B352] hover:text-[#100B0A] transition-colors cursor-pointer"
+        >
+          <ArrowUp className="w-4 h-4" />
+        </button>
+      )}
     </>
   );
 }

@@ -27,7 +27,7 @@ export function RulesAndMonkFamily({ onOpenLightbox }: RulesAndMonkFamilyProps) 
       {/* PAGE 7: RULES OF THIS GROUND */}
       <section
         id="rules"
-        className="relative py-20 sm:py-28 bg-[#100B0A] border-t border-white/5 overflow-hidden"
+        className="relative py-12 sm:py-16 bg-[#100B0A] border-t border-white/5 overflow-hidden"
       >
         {/* Dramatic silhouette right backdrop on desktop */}
         <div className="pointer-events-none hidden lg:block absolute right-0 bottom-0 top-0 w-[44%] overflow-hidden">
@@ -48,13 +48,13 @@ export function RulesAndMonkFamily({ onOpenLightbox }: RulesAndMonkFamilyProps) 
               <p className="text-xs uppercase tracking-[0.14em] text-[#E5B352] font-medium">
                 07. No Shortcuts Here
               </p>
-              <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-2">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-1.5">
                 Rules Of This Ground
               </h2>
-              <div className="section-rule mt-4 mb-10" />
+              <div className="section-rule mt-3 mb-6" />
 
               {/* Core 3 Contrasts */}
-              <div className="divide-y divide-white/10 border-y border-white/10 mb-10">
+              <div className="divide-y divide-white/10 border-y border-white/10 mb-6">
                 {RULES_CONTRASTS.map((row) => (
                   <div
                     key={row.avoid}
@@ -70,8 +70,8 @@ export function RulesAndMonkFamily({ onOpenLightbox }: RulesAndMonkFamilyProps) 
               </div>
 
               {/* Advisory */}
-              <div className="mb-10">
-                <p className="text-xs uppercase tracking-[0.16em] text-[#E5B352] font-semibold mb-3">
+              <div className="mb-6">
+                <p className="text-xs uppercase tracking-[0.16em] text-[#E5B352] font-semibold mb-2">
                   Advisory
                 </p>
                 <p className="text-[15px] sm:text-base text-[#D8CFC6] mb-4">
@@ -117,8 +117,8 @@ export function RulesAndMonkFamily({ onOpenLightbox }: RulesAndMonkFamilyProps) 
           </div>
 
           {/* Signature Hindi Quote Banner */}
-          <div className="mt-12 rounded-lg bg-[#821D2A] px-6 sm:px-10 py-6 text-center">
-            <p className="font-display text-xl sm:text-2xl italic tracking-wide text-[#F5F1EA]">
+          <div className="mt-7 rounded-lg bg-[#821D2A] px-5 sm:px-8 py-4 sm:py-5 text-center">
+            <p className="font-display text-lg sm:text-2xl italic tracking-wide text-[#F5F1EA]">
               “Yahan comfort nahi milega. Yahan aapko khud se milaya jayega…”
             </p>
           </div>
@@ -126,17 +126,17 @@ export function RulesAndMonkFamily({ onOpenLightbox }: RulesAndMonkFamilyProps) 
       </section>
 
       {/* PAGE 8: 18 PROMISES WE KEEP */}
-      <section className="py-20 sm:py-28 bg-[#120D0B] border-t border-white/5">
+      <section className="py-12 sm:py-16 bg-[#120D0B] border-t border-white/5">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
             <div>
               <p className="text-xs uppercase tracking-[0.14em] text-[#E5B352] font-medium">
                 08. 18 Promises We Keep
               </p>
-              <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-2">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-1.5">
                 Why The Monk Family?
               </h2>
-              <div className="section-rule mt-4" />
+              <div className="section-rule mt-3" />
             </div>
 
             {/* Interactive bookmark filter */}
@@ -188,18 +188,18 @@ export function RulesAndMonkFamily({ onOpenLightbox }: RulesAndMonkFamilyProps) 
                     key={promise.num}
                     type="button"
                     onClick={() => togglePromise(promise.num)}
-                    className={`w-full text-left flex items-start justify-between gap-4 py-4 border-b transition-colors cursor-pointer group ${
+                    className={`w-full text-left flex items-start justify-between gap-3 py-2.5 sm:py-3 border-b transition-colors cursor-pointer group ${
                       isSaved
                         ? 'border-[#E5B352]/70'
                         : 'border-white/10 hover:border-[#E5B352]/40'
                     }`}
                   >
-                    <div className="flex items-start gap-4">
-                      <span className="font-mono-num text-sm font-semibold text-[#E5B352] shrink-0 pt-0.5">
+                    <div className="flex items-start gap-3">
+                      <span className="font-mono-num text-xs sm:text-sm font-semibold text-[#E5B352] shrink-0 pt-0.5">
                         {promise.num}
                       </span>
                       <span
-                        className={`text-[15px] sm:text-base leading-snug ${
+                        className={`text-sm sm:text-[15px] leading-snug ${
                           isSaved ? 'text-[#E5B352] font-medium' : 'text-[#F5F1EA]'
                         }`}
                       >
@@ -219,25 +219,25 @@ export function RulesAndMonkFamily({ onOpenLightbox }: RulesAndMonkFamilyProps) 
             </div>
           )}
 
-          <p className="font-display text-2xl sm:text-3xl font-bold text-[#E5B352] text-center mt-12 tracking-wide">
+          <p className="font-display text-xl sm:text-2xl font-bold text-[#E5B352] text-center mt-7 tracking-wide">
             We walk with you, not above you.
           </p>
         </div>
       </section>
 
       {/* PAGE 9: NOT A COACHING PROGRAM */}
-      <section className="py-20 sm:py-28 bg-[#100B0A] border-t border-white/5">
+      <section className="py-12 sm:py-16 bg-[#100B0A] border-t border-white/5">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <p className="text-xs uppercase tracking-[0.14em] text-[#E5B352] font-medium">
             09. Not A Coaching Program
           </p>
-          <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-2">
+          <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-1.5">
             Why The Monk Family?
           </h2>
-          <div className="section-rule mt-4 mb-10" />
+          <div className="section-rule mt-3 mb-6" />
 
           {/* 3-photo documentary strip from PDF Page 9 */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-12">
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-7">
             {MONK_FAMILY_PHOTOS.map((photo) => (
               <SafeImage
                 key={photo.src}
@@ -315,7 +315,7 @@ export function RulesAndMonkFamily({ onOpenLightbox }: RulesAndMonkFamilyProps) 
           </div>
 
           {/* Crimson Manifesto Box */}
-          <div className="mt-12 rounded-lg bg-[#821D2A] p-6 sm:p-10">
+          <div className="mt-7 rounded-lg bg-[#821D2A] p-5 sm:p-8">
             <p className="text-[15px] sm:text-lg leading-relaxed text-[#F5F1EA]">
               I don’t mentor you for five days of SSB. I mentor you for a lifetime of battles, not
               to build bodies with medals, but souls with meaning, minds with maturity &amp;

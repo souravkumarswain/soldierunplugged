@@ -35,15 +35,15 @@ export function SocialAndJoin({ onOpenLightbox }: SocialAndJoinProps) {
   return (
     <>
       {/* PAGE 3: GLIMPSE & SOCIAL MEDIA */}
-      <section id="social" className="py-20 sm:py-28 bg-[#100B0A] border-t border-white/5">
+      <section id="social" className="py-12 sm:py-16 bg-[#100B0A] border-t border-white/5">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <p className="text-xs uppercase tracking-[0.14em] text-[#E5B352] font-medium">
             03. See It Before You Live It
           </p>
-          <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-2">
+          <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-1.5">
             Glimpse &amp; Social Media
           </h2>
-          <div className="section-rule mt-4 mb-10" />
+          <div className="section-rule mt-3 mb-6" />
 
           {/* Video Spotlight Card */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -141,7 +141,7 @@ export function SocialAndJoin({ onOpenLightbox }: SocialAndJoinProps) {
           </div>
 
           {/* Testimonial: Love & Kush · Batch 34 */}
-          <div className="mt-12 hairline-card rounded-lg overflow-hidden grid grid-cols-1 md:grid-cols-12 items-stretch">
+          <div className="mt-7 sm:mt-9 hairline-card rounded-lg overflow-hidden grid grid-cols-1 md:grid-cols-12 items-stretch">
             <div className="md:col-span-6">
               <SafeImage
                 src="/assets/brochure/love_kush.jpg"
@@ -209,7 +209,7 @@ export function SocialAndJoin({ onOpenLightbox }: SocialAndJoinProps) {
       {/* PAGE 4: WHO CAN JOIN? */}
       <section className="relative bg-[#120D0B] border-t border-white/5 overflow-hidden">
         {/* Top foggy group photo banner */}
-        <div className="relative h-52 sm:h-72 lg:h-80 w-full overflow-hidden">
+        <div className="relative h-36 sm:h-48 lg:h-56 w-full overflow-hidden">
           <SafeImage
             src="/assets/brochure/batch_fog_banner.jpg"
             alt="Soldier Unplugged batch gathered in mountain mist"
@@ -219,14 +219,14 @@ export function SocialAndJoin({ onOpenLightbox }: SocialAndJoinProps) {
           <div className="absolute inset-0 bg-gradient-to-t from-[#120D0B] via-[#120D0B]/30 to-transparent" />
         </div>
 
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-20 sm:pb-28 -mt-12 relative z-10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-12 sm:pb-16 -mt-9 relative z-10">
           <p className="text-xs uppercase tracking-[0.14em] text-[#E5B352] font-medium">
             04. Everyone Is Welcome Home
           </p>
-          <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-2">
+          <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-1.5">
             Who Can Join?
           </h2>
-          <div className="section-rule mt-4 mb-10" />
+          <div className="section-rule mt-3 mb-6" />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-7 space-y-6">
@@ -301,7 +301,7 @@ export function SocialAndJoin({ onOpenLightbox }: SocialAndJoinProps) {
           </div>
 
           {/* Signature Crimson Banner from PDF Page 4 */}
-          <div className="mt-12 rounded-lg bg-[#821D2A] px-6 sm:px-10 py-6 sm:py-8">
+          <div className="mt-7 rounded-lg bg-[#821D2A] px-5 sm:px-8 py-5">
             <p className="text-sm sm:text-base text-[#F5F1EA]/90">
               This is not just SSB preparation. This is preparation for pressure, pain and purpose.
             </p>

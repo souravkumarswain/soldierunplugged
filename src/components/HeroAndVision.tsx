@@ -137,6 +137,10 @@ export function HeroAndVision({
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href="#enroll"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.querySelector('#enroll')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-bold uppercase tracking-[0.08em] bg-[#E5B352] text-[#100B0A] rounded hover:bg-[#F0C46C] transition-colors whitespace-nowrap shrink-0"
               >
                 Enroll {selectedBatch.label}
@@ -177,15 +181,15 @@ export function HeroAndVision({
       </section>
 
       {/* PAGE 2: VISION */}
-      <section id="vision" className="relative py-20 sm:py-28 bg-[#120D0B] border-t border-white/5">
+      <section id="vision" className="relative py-12 sm:py-16 bg-[#120D0B] border-t border-white/5">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-start">
             {/* Portrait Column */}
-            <div className="lg:col-span-5 lg:sticky lg:top-24 flex flex-col gap-4">
+            <div className="lg:col-span-5 lg:sticky lg:top-20 flex flex-col gap-3">
               <SafeImage
                 src="/assets/brochure/vision_portrait.jpg"
                 alt="Col Rajeev Bharwan standing in uniform wearing a maroon beret"
-                className="w-full max-w-sm mx-auto lg:max-w-none aspect-[4/5] rounded-lg border border-white/10 bg-[#181210]"
+                className="w-full max-w-[260px] sm:max-w-sm mx-auto lg:max-w-none aspect-[4/5] rounded-lg border border-white/10 bg-[#181210]"
                 imgClassName="w-full h-full object-cover object-top"
                 onClick={() =>
                   onOpenLightbox({
@@ -197,7 +201,7 @@ export function HeroAndVision({
               />
 
               {/* Mobile visibility for Emblem & Compass cards */}
-              <div className="grid grid-cols-2 gap-3 sm:hidden">
+              <div className="grid grid-cols-2 gap-2.5 sm:hidden max-w-[280px] mx-auto w-full">
                 <SafeImage
                   src="/assets/brochure/emblem_card.jpg"
                   alt="Col Rajeev Bharwan Emblem"
@@ -210,7 +214,7 @@ export function HeroAndVision({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4 pt-2 border-t border-white/10">
+              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-white/10">
                 <div>
                   <div className="font-display text-2xl sm:text-3xl font-bold text-[#E5B352] font-mono-num">
                     29 Yrs
@@ -231,16 +235,16 @@ export function HeroAndVision({
               <p className="text-xs uppercase tracking-[0.14em] text-[#E5B352] font-medium">
                 02. The Man Behind The Mission
               </p>
-              <h2 className="font-display text-4xl sm:text-5xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-2">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-1.5">
                 Vision
               </h2>
-              <div className="section-rule mt-4 mb-8" />
+              <div className="section-rule mt-3 mb-5" />
 
-              <p className="font-display text-2xl sm:text-3xl font-semibold text-[#E5B352] mb-6">
+              <p className="font-display text-xl sm:text-2xl font-semibold text-[#E5B352] mb-4">
                 Jai Hind!
               </p>
 
-              <div className="space-y-5 text-[15px] sm:text-base leading-[1.75] text-[#D8CFC6] max-w-[66ch]">
+              <div className="space-y-3.5 text-sm sm:text-[15px] leading-[1.65] text-[#D8CFC6] max-w-[66ch]">
                 <p>
                   I am Col Rajeev Bharwan @ Mumma Sir – a young, proud veteran with 29 years of
                   experience and the heart of a 21-year-old soldier. I served as a hardcore Infantry

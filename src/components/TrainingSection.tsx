@@ -33,7 +33,7 @@ export function TrainingSection({ onOpenLightbox }: TrainingSectionProps) {
       {/* PAGE 5: MY TRAINING OFFERINGS */}
       <section id="training" className="relative bg-[#100B0A] border-t border-white/5 overflow-hidden">
         {/* Top group cheering banner */}
-        <div className="relative h-52 sm:h-72 lg:h-80 w-full overflow-hidden">
+        <div className="relative h-36 sm:h-48 lg:h-56 w-full overflow-hidden">
           <SafeImage
             src="/assets/brochure/offerings_banner.jpg"
             alt="Large batch of Soldier Unplugged trainees celebrating in formals"
@@ -43,14 +43,14 @@ export function TrainingSection({ onOpenLightbox }: TrainingSectionProps) {
           <div className="absolute inset-0 bg-gradient-to-t from-[#100B0A] via-[#100B0A]/35 to-transparent" />
         </div>
 
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-20 sm:pb-28 -mt-12 relative z-10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-12 sm:pb-16 -mt-9 relative z-10">
           <p className="text-xs uppercase tracking-[0.14em] text-[#E5B352] font-medium">
             05. What You Will Work On
           </p>
-          <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-2">
+          <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-1.5">
             My Training Offerings
           </h2>
-          <div className="section-rule mt-4 mb-6" />
+          <div className="section-rule mt-3 mb-4" />
 
           <p className="text-[15px] sm:text-base text-[#D8CFC6] leading-relaxed max-w-3xl">
             My training is not limited to SSB preparation. It is a holistic personality development
@@ -89,16 +89,16 @@ export function TrainingSection({ onOpenLightbox }: TrainingSectionProps) {
           </div>
 
           {/* 01 - 15 Hairline List */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 mt-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 mt-5">
             {visibleOfferings.map((item) => (
               <div
                 key={item.number}
-                className="flex items-start gap-4 py-4 border-b border-white/10 hover:border-[#E5B352]/40 transition-colors"
+                className="flex items-start gap-3 py-2.5 sm:py-3 border-b border-white/10 hover:border-[#E5B352]/40 transition-colors"
               >
-                <span className="font-mono-num text-sm font-semibold text-[#E5B352] shrink-0 pt-0.5">
+                <span className="font-mono-num text-xs sm:text-sm font-semibold text-[#E5B352] shrink-0 pt-0.5">
                   {item.number}
                 </span>
-                <span className="text-[15px] sm:text-base text-[#F5F1EA] leading-snug">
+                <span className="text-sm sm:text-[15px] text-[#F5F1EA] leading-snug">
                   {item.title}
                 </span>
               </div>
@@ -107,11 +107,11 @@ export function TrainingSection({ onOpenLightbox }: TrainingSectionProps) {
 
           {/* Featured 16 / Mental Conditioning */}
           {(filter === 'all' || filter === 'mind') && (
-            <div className="mt-10 hairline-brass rounded-lg p-6 sm:p-8">
+            <div className="mt-6 hairline-brass rounded-lg p-5 sm:p-6">
               <div className="font-mono-num text-xs uppercase tracking-[0.16em] text-[#E5B352] font-semibold">
                 {MENTAL_CONDITIONING_FEATURE.number}. {MENTAL_CONDITIONING_FEATURE.title}
               </div>
-              <p className="text-base sm:text-lg text-[#F5F1EA] leading-relaxed mt-3 max-w-4xl">
+              <p className="text-sm sm:text-base text-[#F5F1EA] leading-relaxed mt-2 max-w-4xl">
                 {MENTAL_CONDITIONING_FEATURE.description}
               </p>
             </div>
@@ -120,17 +120,17 @@ export function TrainingSection({ onOpenLightbox }: TrainingSectionProps) {
       </section>
 
       {/* PAGE 6: MY TRAINING METHODOLOGY */}
-      <section className="py-20 sm:py-28 bg-[#120D0B] border-t border-white/5">
+      <section className="py-12 sm:py-16 bg-[#120D0B] border-t border-white/5">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <p className="text-xs uppercase tracking-[0.14em] text-[#E5B352] font-medium">
             06. Real And Raw
           </p>
-          <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-2">
+          <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-1.5">
             My Training Methodology
           </h2>
-          <div className="section-rule mt-4 mb-6" />
+          <div className="section-rule mt-3 mb-4" />
 
-          <p className="text-base sm:text-xl text-[#D8CFC6] max-w-3xl leading-relaxed mb-10">
+          <p className="text-sm sm:text-lg text-[#D8CFC6] max-w-3xl leading-relaxed mb-6">
             Provide clarity of perception by giving a broader perspective{' '}
             <strong className="text-[#E5B352] font-semibold">
               not from the books but from experience
@@ -138,7 +138,7 @@ export function TrainingSection({ onOpenLightbox }: TrainingSectionProps) {
             (Real and Raw).
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5">
             {METHODOLOGY_ITEMS.map((item) => (
               <figure key={item.title} className="group">
                 <div className="relative rounded-lg overflow-hidden border border-white/10 aspect-[4/3] bg-[#181210]">
@@ -155,15 +155,17 @@ export function TrainingSection({ onOpenLightbox }: TrainingSectionProps) {
                       })
                     }
                   />
-                  <div className="pointer-events-none absolute top-3 right-3 w-8 h-8 rounded bg-black/60 text-[#F5F1EA] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Expand className="w-4 h-4" />
+                  <div className="pointer-events-none absolute top-2 right-2 w-7 h-7 rounded bg-black/60 text-[#F5F1EA] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Expand className="w-3.5 h-3.5" />
                   </div>
                 </div>
-                <figcaption className="mt-3.5">
-                  <h3 className="font-display text-lg sm:text-xl uppercase tracking-[0.08em] text-[#F5F1EA]">
+                <figcaption className="mt-2 sm:mt-3">
+                  <h3 className="font-display text-sm sm:text-lg uppercase tracking-[0.06em] text-[#F5F1EA] leading-tight">
                     {item.title}
                   </h3>
-                  <p className="text-sm text-[#9A8D81] mt-1 leading-relaxed">{item.caption}</p>
+                  <p className="hidden sm:block text-xs sm:text-sm text-[#9A8D81] mt-1 leading-relaxed">
+                    {item.caption}
+                  </p>
                 </figcaption>
               </figure>
             ))}

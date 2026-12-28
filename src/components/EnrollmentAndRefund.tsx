@@ -92,15 +92,15 @@ export function EnrollmentAndRefund({
   return (
     <>
       {/* PAGE 11: ENROLLMENT PROCEDURE */}
-      <section id="enroll" className="py-20 sm:py-28 bg-[#100B0A] border-t border-white/5">
+      <section id="enroll" className="py-12 sm:py-16 bg-[#100B0A] border-t border-white/5">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <p className="text-xs uppercase tracking-[0.14em] text-[#E5B352] font-medium">
             11. Four Steps To Your Seat
           </p>
-          <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-2">
+          <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-1.5">
             Enrollment Procedure
           </h2>
-          <div className="section-rule mt-4 mb-10" />
+          <div className="section-rule mt-3 mb-6" />
 
           {/* QR Code + Registration Process */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
@@ -371,23 +371,23 @@ export function EnrollmentAndRefund({
       </section>
 
       {/* PAGE 12: REFUND POLICY */}
-      <section id="refund" className="py-20 sm:py-28 bg-[#120D0B] border-t border-white/5">
+      <section id="refund" className="py-12 sm:py-16 bg-[#120D0B] border-t border-white/5">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <p className="text-xs uppercase tracking-[0.14em] text-[#E5B352] font-medium">
             12. Clear Terms, No Surprises
           </p>
-          <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-2">
+          <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-[#F5F1EA] mt-1.5">
             Refund Policy
           </h2>
-          <div className="section-rule mt-4 mb-10" />
+          <div className="section-rule mt-3 mb-6" />
 
           <div className="divide-y divide-white/10 border-y border-white/10">
             {REFUND_POLICY.map((rule) => (
-              <div key={rule.num} className="py-6 flex items-start gap-5 sm:gap-7">
-                <span className="font-display font-mono-num text-3xl sm:text-4xl font-bold text-[#821D2A] shrink-0 leading-none pt-0.5 select-none">
+              <div key={rule.num} className="py-3.5 sm:py-4 flex items-start gap-4 sm:gap-6">
+                <span className="font-display font-mono-num text-2xl sm:text-3xl font-bold text-[#821D2A] shrink-0 leading-none pt-0.5 select-none">
                   {rule.num}
                 </span>
-                <p className="text-[15px] sm:text-lg text-[#F5F1EA] leading-relaxed">{rule.text}</p>
+                <p className="text-sm sm:text-[15px] text-[#F5F1EA] leading-relaxed">{rule.text}</p>
               </div>
             ))}
           </div>
