@@ -1,0 +1,298 @@
+export interface ManagedBatch {
+  id: string;
+  batchNumber: string;
+  label: string;
+  dates: string;
+  startDate: string; // YYYY-MM-DD
+  endDate: string;   // YYYY-MM-DD
+  duration: string;
+  archived: boolean;
+  isDefaultFallback?: boolean;
+}
+
+export interface SiteContentData {
+  texts: Record<string, string>;
+  images: Record<string, string>;
+}
+
+export interface UserReview {
+  id: string;
+  authorUid: string;
+  authorName: string;
+  batchLabel: string;
+  rating: number;
+  message: string;
+  status: 'pending' | 'approved' | 'rejected';
+  reviewedBy?: string;
+  createdAt?: { seconds: number; nanoseconds: number } | null;
+}
+
+export interface AdminRecord {
+  email: string;
+  displayName?: string;
+  addedBy: string;
+  isPrimary?: boolean;
+}
+
+export interface EditableFieldMeta {
+  key: string;
+  label: string;
+  section: string;
+  multiline?: boolean;
+}
+
+export const DEFAULT_TEXTS: Record<string, string> = {
+  brandName: 'Soldier Unplugged',
+  heroKicker: 'Believe You Can · Kaithali, Himachal Pradesh',
+  heroTitle: 'Soldier Unplugged',
+  heroSubtitle: 'Mentorship Programme',
+  heroTagline: 'Not just for SSB but for holistic life training',
+  heroDescription:
+    'Physical, Mental, Emotional, Social & Spiritual Self-Growth & Self-Healing.',
+  heroHighlight: 'Transforming for life – one complete “YOU”',
+  contactPrimary: '9518175109',
+  contactSecondary: '7696583847',
+  contactCaption: 'Col. Rajeev Bharwan @ Mumma Sir (WhatsApp Only, Please)',
+
+  visionGreeting: 'Jai Hind!',
+  visionP1:
+    'I am Col Rajeev Bharwan @ Mumma Sir – a young, proud veteran with 29 years of experience and the heart of a 21-year-old soldier. I served as a hardcore Infantry officer, commissioned into the Gorkha Rifles, and had the honour of commanding an elite Airborne Regiment. Soldiering is not just my profession; it is my identity.',
+  visionP2:
+    'I am a thinker who questions, a learner who never stops, a doer who believes in action, and an explorer of human potential. Above all, I am deeply passionate about shaping lives and awakening the warrior within every individual.',
+  visionSignOff: 'Col Rajeev Bharwan',
+  visionHandle: '@ Mumma Sir',
+
+  socialVideoHeadline:
+    'Who & what we are, what we stand for & the impact we strive to create.',
+  socialVideoUrl: 'https://youtu.be/Gfiz3MR0b2c',
+  socialInstagramHandle: '@col_bharwan_',
+  socialInstagramUrl: 'https://www.instagram.com/col_bharwan_/',
+  socialYoutubeUrl: 'https://youtube.com/@soldierunplugged9791',
+  familyQuote:
+    '“After these 21 days, I was left with no regrets at all. My confidence increased a lot, and I built many new and meaningful bonds with amazing people.”',
+  familyQuoteAuthor: 'Love & Kush · Batch 34',
+
+  rulesQuoteHindi:
+    '“Yahan comfort nahi milega. Yahan aapko khud se milaya jayega…”',
+  monkClosingLine: 'We walk with you, not above you.',
+
+  registrationFee: '2,000 /-',
+  registrationNote: 'Balance 30k to be submitted on arrival.',
+  courseFee: '32,000 /-',
+  courseFeeNote: '(Including stay, meals, administrative charges, training & GST)',
+  enrollNotice:
+    'Kindly check seat availability prior to registration through the given WhatsApp numbers: 09518175109, 07696583847',
+
+  campusAddress:
+    'Primary School Laghech Ghat, 200m from Koro Treehouse Resort on Koro Kaintahli Road, Kumarhatti.',
+  googleMapsUrl: 'https://maps.app.goo.gl/zAvjgykJv26c22ko8?g_st=ic',
+  aadhyaQuote: '“यह स्कूल (school) भी है, और घर (ghar) भी है”',
+  aadhyaAuthor: '– Aadhya (a 3 yr old, Batch 35)',
+};
+
+export const DEFAULT_IMAGES: Record<string, string> = {
+  logo: '/assets/brochure/logo.png',
+  heroPortrait: '/assets/brochure/hero_portrait.jpg',
+  emblemCard: '/assets/brochure/emblem_card.jpg',
+  compassCard: '/assets/brochure/compass_card.jpg',
+  visionPortrait: '/assets/brochure/vision_portrait.jpg',
+  videoThumbnail: '/assets/brochure/video_thumbnail.jpg',
+  loveKush: '/assets/brochure/love_kush.jpg',
+  batchFogBanner: '/assets/brochure/batch_fog_banner.jpg',
+  monkChildDog: '/assets/brochure/monk_child_dog.jpg',
+  offeringsBanner: '/assets/brochure/offerings_banner.jpg',
+  methodPersonal: '/assets/brochure/method_personal.jpg',
+  methodReflective: '/assets/brochure/method_reflective.jpg',
+  methodExamples: '/assets/brochure/method_examples.jpg',
+  methodMilitary: '/assets/brochure/method_military.jpg',
+  rulesSilhouette: '/assets/brochure/rules_silhouette.jpg',
+  monkFamily1: '/assets/brochure/monk_family_1.jpg',
+  monkFamily2: '/assets/brochure/monk_family_2.jpg',
+  monkFamily3: '/assets/brochure/monk_family_3.jpg',
+  paymentQr: '/assets/brochure/payment_qr.png',
+  campusMountain: '/assets/brochure/campus_mountain.jpg',
+  aadhyaPainting: '/assets/brochure/aadhya_painting.jpg',
+};
+
+export const EDITABLE_TEXT_FIELDS: EditableFieldMeta[] = [
+  { key: 'brandName', label: 'Brand Name', section: 'Header & Hero' },
+  { key: 'heroTitle', label: 'Hero Headline', section: 'Header & Hero' },
+  { key: 'heroSubtitle', label: 'Hero Subtitle', section: 'Header & Hero' },
+  { key: 'heroTagline', label: 'Hero Tagline', section: 'Header & Hero' },
+  { key: 'heroDescription', label: 'Hero Description', section: 'Header & Hero', multiline: true },
+  { key: 'heroHighlight', label: 'Hero Highlight Line', section: 'Header & Hero' },
+  { key: 'contactPrimary', label: 'WhatsApp Number 1 (10 digits)', section: 'Header & Hero' },
+  { key: 'contactSecondary', label: 'WhatsApp Number 2 (10 digits)', section: 'Header & Hero' },
+  { key: 'contactCaption', label: 'Contact Caption', section: 'Header & Hero' },
+  { key: 'visionGreeting', label: 'Vision Greeting', section: 'Vision' },
+  { key: 'visionP1', label: 'Vision Paragraph 1', section: 'Vision', multiline: true },
+  { key: 'visionP2', label: 'Vision Paragraph 2', section: 'Vision', multiline: true },
+  { key: 'socialVideoHeadline', label: 'Video Headline', section: 'Social & Proof', multiline: true },
+  { key: 'socialVideoUrl', label: 'YouTube Video URL', section: 'Social & Proof' },
+  { key: 'socialInstagramHandle', label: 'Instagram Handle', section: 'Social & Proof' },
+  { key: 'socialInstagramUrl', label: 'Instagram URL', section: 'Social & Proof' },
+  { key: 'socialYoutubeUrl', label: 'YouTube Channel URL', section: 'Social & Proof' },
+  { key: 'familyQuote', label: 'Featured Batch Quote', section: 'Social & Proof', multiline: true },
+  { key: 'familyQuoteAuthor', label: 'Featured Quote Attribution', section: 'Social & Proof' },
+  { key: 'rulesQuoteHindi', label: 'Rules Crimson Banner Quote', section: 'Rules & Monk Family', multiline: true },
+  { key: 'monkClosingLine', label: '18 Promises Closing Line', section: 'Rules & Monk Family' },
+  { key: 'registrationFee', label: 'Registration Fee Label', section: 'Enrollment & Fees' },
+  { key: 'registrationNote', label: 'Balance Fee Note', section: 'Enrollment & Fees' },
+  { key: 'courseFee', label: 'Course Fee Label', section: 'Enrollment & Fees' },
+  { key: 'courseFeeNote', label: 'Course Fee Note', section: 'Enrollment & Fees' },
+  { key: 'enrollNotice', label: 'Seat Availability Notice', section: 'Enrollment & Fees', multiline: true },
+  { key: 'campusAddress', label: 'Campus Address', section: 'Travel', multiline: true },
+  { key: 'googleMapsUrl', label: 'Google Maps URL', section: 'Travel' },
+  { key: 'aadhyaQuote', label: 'Ghar Quote', section: 'Travel' },
+  { key: 'aadhyaAuthor', label: 'Ghar Quote Attribution', section: 'Travel' },
+];
+
+export const EDITABLE_IMAGE_FIELDS: EditableFieldMeta[] = [
+  { key: 'logo', label: 'Brand Logo Badge', section: 'Brand & Hero' },
+  { key: 'heroPortrait', label: 'Hero Background Portrait', section: 'Brand & Hero' },
+  { key: 'emblemCard', label: 'Col Rajeev Bharwan Emblem Card', section: 'Brand & Hero' },
+  { key: 'compassCard', label: 'Compass Quote Card', section: 'Brand & Hero' },
+  { key: 'visionPortrait', label: 'Vision Section Portrait', section: 'Vision' },
+  { key: 'videoThumbnail', label: 'YouTube Video Thumbnail', section: 'Social & Proof' },
+  { key: 'loveKush', label: 'Love & Kush Testimonial Photo', section: 'Social & Proof' },
+  { key: 'batchFogBanner', label: 'Who Can Join Banner', section: 'Who Can Join' },
+  { key: 'monkChildDog', label: 'Who Can Join Photo', section: 'Who Can Join' },
+  { key: 'offeringsBanner', label: 'Training Offerings Banner', section: 'Training' },
+  { key: 'methodPersonal', label: 'Personal Interactions Photo', section: 'Training' },
+  { key: 'methodReflective', label: 'Reflective Sessions Photo', section: 'Training' },
+  { key: 'methodExamples', label: 'Real-Life Examples Photo', section: 'Training' },
+  { key: 'methodMilitary', label: 'Military Real Stories Photo', section: 'Training' },
+  { key: 'rulesSilhouette', label: 'Rules Section Silhouette', section: 'Rules & Monk Family' },
+  { key: 'monkFamily1', label: 'Monk Family Photo 1', section: 'Rules & Monk Family' },
+  { key: 'monkFamily2', label: 'Monk Family Photo 2', section: 'Rules & Monk Family' },
+  { key: 'monkFamily3', label: 'Monk Family Photo 3', section: 'Rules & Monk Family' },
+  { key: 'paymentQr', label: 'UPI Payment QR Code', section: 'Enrollment' },
+  { key: 'campusMountain', label: 'Travel Campus Banner', section: 'Travel' },
+  { key: 'aadhyaPainting', label: 'Aadhya Ghar Painting', section: 'Travel' },
+];
+
+export const DEFAULT_MANAGED_BATCHES: ManagedBatch[] = [
+  {
+    id: 'batch_45',
+    batchNumber: '45',
+    label: 'BATCH 45',
+    dates: '02nd FEB – 22nd FEB',
+    startDate: '2027-02-02',
+    endDate: '2027-02-22',
+    duration: '21 Days Residential',
+    archived: false,
+    isDefaultFallback: true,
+  },
+  {
+    id: 'batch_46',
+    batchNumber: '46',
+    label: 'BATCH 46',
+    dates: '25th FEB – 17th MAR',
+    startDate: '2027-02-25',
+    endDate: '2027-03-17',
+    duration: '21 Days Residential',
+    archived: false,
+    isDefaultFallback: true,
+  },
+  {
+    id: 'batch_47',
+    batchNumber: '47',
+    label: 'BATCH 47',
+    dates: '14th APR – 04th MAY',
+    startDate: '2027-04-14',
+    endDate: '2027-05-04',
+    duration: '21 Days Residential',
+    archived: false,
+    isDefaultFallback: true,
+  },
+];
+
+export function countWords(text: string): number {
+  return text
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+}
+
+export function getTodayIso(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function partitionBatches(allBatches: ManagedBatch[]): {
+  displayed: ManagedBatch[];
+  queued: ManagedBatch[];
+  pastOrArchived: ManagedBatch[];
+} {
+  const today = getTodayIso();
+  const sorted = [...allBatches].sort((a, b) => a.startDate.localeCompare(b.startDate));
+  const upcomingActive = sorted.filter((b) => !b.archived && b.endDate >= today);
+  const pastOrArchived = sorted.filter((b) => b.archived || b.endDate < today);
+  return {
+    displayed: upcomingActive.slice(0, 3),
+    queued: upcomingActive.slice(3),
+    pastOrArchived,
+  };
+}
+
+export function isSafeImageUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('/assets/')) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+export function isSafeExternalUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url.trim());
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+export function mergeTexts(overrides?: Record<string, string>): Record<string, string> {
+  return { ...DEFAULT_TEXTS, ...(overrides || {}) };
+}
+
+export function mergeImages(overrides?: Record<string, string>): Record<string, string> {
+  const merged = { ...DEFAULT_IMAGES };
+  if (overrides) {
+    Object.entries(overrides).forEach(([k, v]) => {
+      if (typeof v === 'string' && isSafeImageUrl(v)) {
+        merged[k] = v.trim();
+      }
+    });
+  }
+  return merged;
+}
+
+export function formatIsoDateRange(startIso: string, endIso: string): string {
+  const fmt = (iso: string) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    if (!y || !m || !d) return iso;
+    const date = new Date(Date.UTC(y, m - 1, d));
+    const day = date.getUTCDate();
+    const suffix =
+      day % 10 === 1 && day !== 11
+        ? 'st'
+        : day % 10 === 2 && day !== 12
+          ? 'nd'
+          : day % 10 === 3 && day !== 13
+            ? 'rd'
+            : 'th';
+    const mon = date
+      .toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })
+      .toUpperCase();
+    return `${String(day).padStart(2, '0')}${suffix} ${mon}`;
+  };
+  return `${fmt(startIso)} – ${fmt(endIso)}`;
+}

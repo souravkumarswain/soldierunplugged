@@ -6,9 +6,14 @@ import type { LightboxAsset } from './LightboxModal';
 
 interface RulesAndMonkFamilyProps {
   onOpenLightbox: (asset: LightboxAsset) => void;
+  texts: Record<string, string>;
+  images: Record<string, string>;
 }
 
-export function RulesAndMonkFamily({ onOpenLightbox }: RulesAndMonkFamilyProps) {
+const MONK_FAMILY_IMAGE_KEYS = ['monkFamily1', 'monkFamily2', 'monkFamily3'] as const;
+
+export function RulesAndMonkFamily({ onOpenLightbox, texts, images }: RulesAndMonkFamilyProps) {
+  const silhouetteSrc = images.rulesSilhouette || '/assets/brochure/rules_silhouette.jpg';
   const [savedPromises, setSavedPromises] = useState<string[]>([]);
   const [showSavedOnly, setShowSavedOnly] = useState(false);
 
@@ -32,7 +37,7 @@ export function RulesAndMonkFamily({ onOpenLightbox }: RulesAndMonkFamilyProps) 
         {/* Dramatic silhouette right backdrop on desktop */}
         <div className="pointer-events-none hidden lg:block absolute right-0 bottom-0 top-0 w-[44%] overflow-hidden">
           <img
-            src="/assets/brochure/rules_silhouette.jpg"
+            src={silhouetteSrc}
             alt=""
             aria-hidden="true"
             referrerPolicy="no-referrer"
@@ -108,7 +113,7 @@ export function RulesAndMonkFamily({ onOpenLightbox }: RulesAndMonkFamilyProps) 
             {/* Mobile silhouette image */}
             <div className="lg:hidden">
               <SafeImage
-                src="/assets/brochure/rules_silhouette.jpg"
+                src={silhouetteSrc}
                 alt="Soldier standing with a kukri behind his back"
                 className="w-full max-w-sm mx-auto aspect-[3/4] rounded-lg border border-white/10"
                 imgClassName="w-full h-full object-cover object-top"
@@ -119,7 +124,7 @@ export function RulesAndMonkFamily({ onOpenLightbox }: RulesAndMonkFamilyProps) 
           {/* Signature Hindi Quote Banner */}
           <div className="mt-7 rounded-lg bg-[#821D2A] px-5 sm:px-8 py-4 sm:py-5 text-center">
             <p className="font-display text-lg sm:text-2xl italic tracking-wide text-[#F5F1EA]">
-              “Yahan comfort nahi milega. Yahan aapko khud se milaya jayega…”
+              {texts.rulesQuoteHindi || '“Yahan comfort nahi milega. Yahan aapko khud se milaya jayega…”'}
             </p>
           </div>
         </div>
@@ -220,7 +225,7 @@ export function RulesAndMonkFamily({ onOpenLightbox }: RulesAndMonkFamilyProps) 
           )}
 
           <p className="font-display text-xl sm:text-2xl font-bold text-[#E5B352] text-center mt-7 tracking-wide">
-            We walk with you, not above you.
+            {texts.monkClosingLine || 'We walk with you, not above you.'}
           </p>
         </div>
       </section>
@@ -238,22 +243,25 @@ export function RulesAndMonkFamily({ onOpenLightbox }: RulesAndMonkFamilyProps) 
 
           {/* 3-photo documentary strip from PDF Page 9 */}
           <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-7">
-            {MONK_FAMILY_PHOTOS.map((photo) => (
-              <SafeImage
-                key={photo.src}
-                src={photo.src}
-                alt={photo.alt}
-                className="w-full aspect-[4/3] rounded-lg border border-white/10"
-                imgClassName="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
-                onClick={() =>
-                  onOpenLightbox({
-                    src: photo.src,
-                    title: 'The Monk Family',
-                    caption: photo.caption,
-                  })
-                }
-              />
-            ))}
+            {MONK_FAMILY_PHOTOS.map((photo, idx) => {
+              const liveSrc = images[MONK_FAMILY_IMAGE_KEYS[idx]] || photo.src;
+              return (
+                <SafeImage
+                  key={MONK_FAMILY_IMAGE_KEYS[idx]}
+                  src={liveSrc}
+                  alt={photo.alt}
+                  className="w-full aspect-[4/3] rounded-lg border border-white/10"
+                  imgClassName="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                  onClick={() =>
+                    onOpenLightbox({
+                      src: liveSrc,
+                      title: 'The Monk Family',
+                      caption: photo.caption,
+                    })
+                  }
+                />
+              );
+            })}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 text-[15px] sm:text-base leading-[1.75] text-[#D8CFC6]">

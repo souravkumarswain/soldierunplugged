@@ -1,19 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { Check, Copy, Download, Expand, MessageCircle } from 'lucide-react';
-import {
-  BATCHES,
-  CONTACTS,
-  ENROLLMENT_STEPS,
-  REFUND_POLICY,
-  type BatchInfo,
-} from '../data/brochure';
+import { ENROLLMENT_STEPS, REFUND_POLICY } from '../data/brochure';
+import type { ManagedBatch } from '../lib/cms';
 import { SafeImage } from './SafeImage';
 import type { LightboxAsset } from './LightboxModal';
 
 interface EnrollmentAndRefundProps {
-  selectedBatch: BatchInfo;
-  onSelectBatch: (batch: BatchInfo) => void;
+  batches: ManagedBatch[];
+  selectedBatch: ManagedBatch;
+  onSelectBatch: (batch: ManagedBatch) => void;
   onOpenLightbox: (asset: LightboxAsset) => void;
+  texts: Record<string, string>;
+  images: Record<string, string>;
 }
 
 type WithdrawalOption = 'before' | 'day1' | 'day2' | 'day3' | 'after';
@@ -27,9 +25,12 @@ const WITHDRAWAL_OPTIONS: { id: WithdrawalOption; label: string; days: number; e
 ];
 
 export function EnrollmentAndRefund({
+  batches,
   selectedBatch,
   onSelectBatch,
   onOpenLightbox,
+  texts,
+  images,
 }: EnrollmentAndRefundProps) {
   const [candidateName, setCandidateName] = useState('');
   const [candidatePhone, setCandidatePhone] = useState('');
@@ -40,7 +41,21 @@ export function EnrollmentAndRefund({
 
   const [withdrawal, setWithdrawal] = useState<WithdrawalOption>('before');
 
-  const activeContact = CONTACTS[contactIdx];
+  const rawPrimary = (texts.contactPrimary || '9518175109').replace(/\D/g, '') || '9518175109';
+  const rawSecondary = (texts.contactSecondary || '7696583847').replace(/\D/g, '') || '7696583847';
+  const fmtFull = (digits: string) => (digits.startsWith('0') ? digits : `0${digits}`);
+  const fmtWa = (digits: string) => {
+    const stripped = digits.replace(/^0+/, '');
+    return stripped.length === 10 ? `91${stripped}` : stripped;
+  };
+  const liveContacts = [
+    { display: rawPrimary, full: fmtFull(rawPrimary), waNumber: fmtWa(rawPrimary) },
+    { display: rawSecondary, full: fmtFull(rawSecondary), waNumber: fmtWa(rawSecondary) },
+  ];
+  const activeContact = liveContacts[contactIdx] || liveContacts[0];
+  const displayedBatches = batches.slice(0, 3);
+  const qrSrc = images.paymentQr || '/assets/brochure/payment_qr.png';
+  const logoSrc = images.logo || '/assets/brochure/logo.png';
 
   const buildMessage = () => {
     const cleanName = candidateName.trim() || '[Candidate Name]';
@@ -108,13 +123,13 @@ export function EnrollmentAndRefund({
             <div className="lg:col-span-4 flex flex-col items-center">
               <div className="bg-white p-3.5 rounded-xl shadow-lg w-full max-w-[290px]">
                 <SafeImage
-                  src="/assets/brochure/payment_qr.png"
+                  src={qrSrc}
                   alt="Official Soldier Unplugged UPI Registration Fee QR Code for Rs. 2,000"
                   className="w-full aspect-square rounded"
                   imgClassName="w-full h-full object-contain"
                   onClick={() =>
                     onOpenLightbox({
-                      src: '/assets/brochure/payment_qr.png',
+                      src: qrSrc,
                       title: 'Scan to Pay — Rs. 2,000',
                       caption: 'Registration fee (part of total Rs. 32,000 course fee)',
                       isQr: true,
@@ -130,7 +145,7 @@ export function EnrollmentAndRefund({
                   type="button"
                   onClick={() =>
                     onOpenLightbox({
-                      src: '/assets/brochure/payment_qr.png',
+                      src: qrSrc,
                       title: 'Scan to Pay — Rs. 2,000',
                       caption: 'Registration fee (part of total Rs. 32,000 course fee)',
                       isQr: true,
@@ -142,7 +157,7 @@ export function EnrollmentAndRefund({
                   Zoom QR
                 </button>
                 <a
-                  href="/assets/brochure/payment_qr.png"
+                  href={qrSrc}
                   download="Soldier_Unplugged_Registration_QR.png"
                   className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#100B0A] bg-[#E5B352] rounded hover:bg-[#F0C46C] transition-colors"
                 >
@@ -177,11 +192,11 @@ export function EnrollmentAndRefund({
                     Registration Fee
                   </div>
                   <div className="font-display font-mono-num text-4xl font-bold text-[#E5B352] mt-2">
-                    2,000 /-
+                    {texts.registrationFee || '2,000 /-'}
                   </div>
                   <p className="text-sm text-[#C9BFB4] mt-2">(Part of the course fee)</p>
                   <p className="text-sm font-semibold text-[#F5F1EA] mt-1">
-                    Balance 30k to be submitted on arrival.
+                    {texts.registrationNote || 'Balance 30k to be submitted on arrival.'}
                   </p>
                 </div>
 
@@ -190,10 +205,10 @@ export function EnrollmentAndRefund({
                     Course Fee
                   </div>
                   <div className="font-display font-mono-num text-4xl font-bold text-[#E5B352] mt-2">
-                    32,000 /-
+                    {texts.courseFee || '32,000 /-'}
                   </div>
                   <p className="text-sm text-[#C9BFB4] mt-2">
-                    (Including stay, meals, administrative charges, training &amp; GST)
+                    {texts.courseFeeNote || '(Including stay, meals, administrative charges, training & GST)'}
                   </p>
                 </div>
               </div>
@@ -284,7 +299,7 @@ export function EnrollmentAndRefund({
                   Preferred Batch
                 </span>
                 <div className="grid grid-cols-3 gap-2">
-                  {BATCHES.map((batch) => (
+                  {displayedBatches.map((batch) => (
                     <button
                       key={batch.id}
                       type="button"
@@ -306,9 +321,9 @@ export function EnrollmentAndRefund({
                   Send To (WhatsApp Only)
                 </span>
                 <div className="grid grid-cols-2 gap-2">
-                  {CONTACTS.map((c, idx) => (
+                  {liveContacts.map((c, idx) => (
                     <button
-                      key={c.display}
+                      key={`${c.display}-${idx}`}
                       type="button"
                       onClick={() => setContactIdx(idx)}
                       className={`py-2.5 px-3 text-xs font-mono-num font-semibold rounded border transition-colors cursor-pointer ${
@@ -356,15 +371,14 @@ export function EnrollmentAndRefund({
           {/* Crimson Notice Bar */}
           <div className="mt-8 rounded-lg bg-[#821D2A] px-6 sm:px-8 py-6">
             <p className="text-sm sm:text-base font-semibold uppercase tracking-wide text-[#F5F1EA]">
-              Kindly check seat availability prior to registration through the given WhatsApp
-              numbers: <span className="font-mono-num">09518175109, 07696583847</span>
+              {texts.enrollNotice ||
+                `Kindly check seat availability prior to registration through the given WhatsApp numbers: ${liveContacts[0].full}, ${liveContacts[1].full}`}
             </p>
             <p className="font-mono-num text-sm text-[#E5B352] font-semibold mt-3">
-              9518175109, 7696583847
+              {liveContacts[0].display}, {liveContacts[1].display}
             </p>
             <p className="text-xs sm:text-sm text-[#F5F1EA]/90 mt-1">
-              COL. RAJEEV BHARWAN @ <span className="italic">Mumma Sir</span> (WHATSAPP ONLY,
-              PLEASE)
+              {texts.contactCaption || 'COL. RAJEEV BHARWAN @ Mumma Sir (WHATSAPP ONLY, PLEASE)'}
             </p>
           </div>
         </div>
@@ -446,7 +460,7 @@ export function EnrollmentAndRefund({
 
           <div className="mt-8 hairline-card rounded-lg px-6 py-5 flex items-center gap-4">
             <img
-              src="/assets/brochure/logo.png"
+              src={logoSrc}
               alt="Soldier Unplugged logo"
               className="w-11 h-11 rounded-full shrink-0"
             />
@@ -455,8 +469,8 @@ export function EnrollmentAndRefund({
                 Questions about fees or a batch shift?
               </div>
               <p className="text-sm text-[#C9BFB4] mt-0.5">
-                WhatsApp <span className="font-mono-num text-[#F5F1EA]">09518175109</span> or{' '}
-                <span className="font-mono-num text-[#F5F1EA]">07696583847</span> before you
+                WhatsApp <span className="font-mono-num text-[#F5F1EA]">{liveContacts[0].full}</span> or{' '}
+                <span className="font-mono-num text-[#F5F1EA]">{liveContacts[1].full}</span> before you
                 register.
               </p>
             </div>

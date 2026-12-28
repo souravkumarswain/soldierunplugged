@@ -17,6 +17,8 @@ import type { LightboxAsset } from './LightboxModal';
 
 interface SocialAndJoinProps {
   onOpenLightbox: (asset: LightboxAsset) => void;
+  texts: Record<string, string>;
+  images: Record<string, string>;
 }
 
 const PILLAR_ICONS = {
@@ -28,7 +30,7 @@ const PILLAR_ICONS = {
   become: InfinityIcon,
 };
 
-export function SocialAndJoin({ onOpenLightbox }: SocialAndJoinProps) {
+export function SocialAndJoin({ onOpenLightbox, texts, images }: SocialAndJoinProps) {
   const [activePillar, setActivePillar] = useState(PILLARS[0].id);
   const currentPillar = PILLARS.find((p) => p.id === activePillar) || PILLARS[0];
 
@@ -48,14 +50,14 @@ export function SocialAndJoin({ onOpenLightbox }: SocialAndJoinProps) {
           {/* Video Spotlight Card */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <a
-              href={SOCIAL_LINKS.youtubeVideo}
+              href={texts.socialVideoUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="lg:col-span-7 relative rounded-lg overflow-hidden border border-white/15 group block aspect-[16/9]"
               aria-label="Watch Who We Are video on YouTube"
             >
               <SafeImage
-                src="/assets/brochure/video_thumbnail.jpg"
+                src={images.videoThumbnail}
                 alt="Soldier Unplugged — Who We Are documentary film thumbnail"
                 className="w-full h-full"
                 imgClassName="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
@@ -72,10 +74,10 @@ export function SocialAndJoin({ onOpenLightbox }: SocialAndJoinProps) {
                 Watch the Video
               </p>
               <h3 className="font-display text-2xl sm:text-4xl font-bold text-[#F5F1EA] leading-tight">
-                Who &amp; what we are, what we stand for &amp; the impact we strive to create.
+                {texts.socialVideoHeadline}
               </h3>
               <a
-                href={SOCIAL_LINKS.youtubeVideo}
+                href={texts.socialVideoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2.5 px-6 py-3.5 text-sm font-bold uppercase tracking-[0.08em] bg-[#E5B352] text-[#100B0A] rounded hover:bg-[#F0C46C] transition-colors whitespace-nowrap shrink-0"
@@ -96,7 +98,7 @@ export function SocialAndJoin({ onOpenLightbox }: SocialAndJoinProps) {
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4">
               <a
-                href={SOCIAL_LINKS.instagram}
+                href={texts.socialInstagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hairline-card rounded-lg px-4 py-3.5 sm:p-7 flex items-start justify-between gap-3 hover:border-[#E5B352]/50 transition-colors group"
@@ -107,7 +109,7 @@ export function SocialAndJoin({ onOpenLightbox }: SocialAndJoinProps) {
                     Instagram
                   </div>
                   <div className="font-display text-lg sm:text-3xl font-bold text-[#F5F1EA] mt-1 sm:mt-2 tracking-wide leading-tight">
-                    {SOCIAL_LINKS.instagramHandle}
+                    {texts.socialInstagramHandle}
                   </div>
                   <p className="text-xs sm:text-sm text-[#C9BFB4] mt-1 sm:mt-2 leading-snug">
                     A copy of this brochure is also available in the bio link of this ID.
@@ -117,7 +119,7 @@ export function SocialAndJoin({ onOpenLightbox }: SocialAndJoinProps) {
               </a>
 
               <a
-                href={SOCIAL_LINKS.youtubeChannel}
+                href={texts.socialYoutubeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hairline-card rounded-lg px-4 py-3.5 sm:p-7 flex items-start justify-between gap-3 hover:border-[#E5B352]/50 transition-colors group"
@@ -144,14 +146,14 @@ export function SocialAndJoin({ onOpenLightbox }: SocialAndJoinProps) {
           <div className="mt-7 sm:mt-9 hairline-card rounded-lg overflow-hidden grid grid-cols-1 md:grid-cols-12 items-stretch">
             <div className="md:col-span-6">
               <SafeImage
-                src="/assets/brochure/love_kush.jpg"
+                src={images.loveKush}
                 alt="Love & Kush from Batch 34 sitting with Col Rajeev Bharwan in the pine forest"
                 className="w-full h-64 md:h-full"
                 imgClassName="w-full h-full object-cover"
                 onClick={() =>
                   onOpenLightbox({
-                    src: '/assets/brochure/love_kush.jpg',
-                    title: 'Love & Kush · Batch 34',
+                    src: images.loveKush,
+                    title: texts.familyQuoteAuthor,
                     caption: 'In the pine forests of Himachal Pradesh with Col Rajeev Bharwan',
                   })
                 }
@@ -162,11 +164,10 @@ export function SocialAndJoin({ onOpenLightbox }: SocialAndJoinProps) {
                 From The Family
               </p>
               <blockquote className="text-lg sm:text-xl text-[#F5F1EA] italic leading-relaxed mt-4">
-                “After these 21 days, I was left with no regrets at all. My confidence increased a
-                lot, and I built many new and meaningful bonds with amazing people.”
+                {texts.familyQuote}
               </blockquote>
               <div className="text-xs uppercase tracking-[0.14em] text-[#E5B352] font-semibold mt-5">
-                Love &amp; Kush · Batch 34
+                {texts.familyQuoteAuthor}
               </div>
             </div>
           </div>
@@ -211,7 +212,7 @@ export function SocialAndJoin({ onOpenLightbox }: SocialAndJoinProps) {
         {/* Top foggy group photo banner */}
         <div className="relative h-36 sm:h-48 lg:h-56 w-full overflow-hidden">
           <SafeImage
-            src="/assets/brochure/batch_fog_banner.jpg"
+            src={images.batchFogBanner}
             alt="Soldier Unplugged batch gathered in mountain mist"
             className="w-full h-full"
             imgClassName="w-full h-full object-cover object-center"
@@ -285,13 +286,13 @@ export function SocialAndJoin({ onOpenLightbox }: SocialAndJoinProps) {
 
             <div className="lg:col-span-5">
               <SafeImage
-                src="/assets/brochure/monk_child_dog.jpg"
+                src={images.monkChildDog}
                 alt="Col Rajeev Bharwan spending time with a toddler and dog"
                 className="w-full aspect-square rounded-lg border border-white/10"
                 imgClassName="w-full h-full object-cover"
                 onClick={() =>
                   onOpenLightbox({
-                    src: '/assets/brochure/monk_child_dog.jpg',
+                    src: images.monkChildDog,
                     title: 'Everyone Is Welcome Home',
                     caption: 'Ages 2 to 90 — no boundaries of age, gender, or profession.',
                   })

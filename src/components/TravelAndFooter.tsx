@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { type User } from 'firebase/auth';
 import {
   ArrowUp,
   ExternalLink,
@@ -7,28 +8,63 @@ import {
   MapPin,
   MessageCircle,
   Navigation,
+  ShieldCheck,
   Youtube,
 } from 'lucide-react';
 import {
-  CONTACTS,
   NEAREST_POINTS,
   PDF_BROCHURE_URL,
   ROUTE_STOPS,
   SOCIAL_LINKS,
-  type BatchInfo,
 } from '../data/brochure';
+import { isSafeExternalUrl, type ManagedBatch } from '../lib/cms';
 import { SafeImage } from './SafeImage';
 import type { LightboxAsset } from './LightboxModal';
 
 interface TravelAndFooterProps {
-  selectedBatch: BatchInfo;
+  selectedBatch: ManagedBatch;
   onOpenLightbox: (asset: LightboxAsset) => void;
+  texts: Record<string, string>;
+  images: Record<string, string>;
+  isAdmin: boolean;
+  user: User | null;
+  onAdminSignIn: () => void;
+  onOpenAdmin: () => void;
 }
 
-export function TravelAndFooter({ selectedBatch, onOpenLightbox }: TravelAndFooterProps) {
+export function TravelAndFooter({
+  selectedBatch,
+  onOpenLightbox,
+  texts,
+  images,
+  isAdmin,
+  user,
+  onAdminSignIn,
+  onOpenAdmin,
+}: TravelAndFooterProps) {
   const [activeStopId, setActiveStopId] = useState('kaithali');
   const [showTop, setShowTop] = useState(false);
   const activeStop = ROUTE_STOPS.find((s) => s.id === activeStopId) || ROUTE_STOPS[ROUTE_STOPS.length - 1];
+
+  const mapsUrl = isSafeExternalUrl(texts.googleMapsUrl || '')
+    ? texts.googleMapsUrl
+    : SOCIAL_LINKS.googleMaps;
+  const instagramUrl = isSafeExternalUrl(texts.socialInstagramUrl || '')
+    ? texts.socialInstagramUrl
+    : SOCIAL_LINKS.instagram;
+  const youtubeUrl = isSafeExternalUrl(texts.socialYoutubeUrl || '')
+    ? texts.socialYoutubeUrl
+    : SOCIAL_LINKS.youtubeChannel;
+  const instagramHandle = texts.socialInstagramHandle || SOCIAL_LINKS.instagramHandle;
+  const primaryDigits = (texts.contactPrimary || '9518175109').replace(/\D/g, '') || '9518175109';
+  const secondaryDigits = (texts.contactSecondary || '7696583847').replace(/\D/g, '') || '7696583847';
+  const primaryWa = primaryDigits.replace(/^0+/, '').length === 10
+    ? `91${primaryDigits.replace(/^0+/, '')}`
+    : primaryDigits.replace(/^0+/, '');
+  const campusImg = images.campusMountain || '/assets/brochure/campus_mountain.jpg';
+  const aadhyaImg = images.aadhyaPainting || '/assets/brochure/aadhya_painting.jpg';
+  const logoSrc = images.logo || '/assets/brochure/logo.png';
+  const brandName = texts.brandName || 'Soldier Unplugged';
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 700);
@@ -48,7 +84,7 @@ export function TravelAndFooter({ selectedBatch, onOpenLightbox }: TravelAndFoot
         {/* Himalayan campus photo banner */}
         <div className="relative h-36 sm:h-48 lg:h-56 w-full overflow-hidden">
           <SafeImage
-            src="/assets/brochure/campus_mountain.jpg"
+            src={campusImg}
             alt="Soldier Unplugged mountain campus at Kaithali, Himachal Pradesh"
             className="w-full h-full"
             imgClassName="w-full h-full object-cover object-center"
@@ -72,13 +108,13 @@ export function TravelAndFooter({ selectedBatch, onOpenLightbox }: TravelAndFoot
                 Campus Address
               </p>
               <p className="font-display text-xl sm:text-3xl font-bold uppercase tracking-wide text-[#F5F1EA] leading-snug">
-                Primary School Laghech Ghat, 200m from Koro Treehouse Resort on Koro Kaintahli
-                Road, Kumarhatti.
+                {texts.campusAddress ||
+                  'Primary School Laghech Ghat, 200m from Koro Treehouse Resort on Koro Kaintahli Road, Kumarhatti.'}
               </p>
             </div>
             <div className="lg:col-span-4 lg:text-right flex flex-col lg:items-end gap-2">
               <a
-                href={SOCIAL_LINKS.googleMaps}
+                href={mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-bold uppercase tracking-[0.08em] bg-[#E5B352] text-[#100B0A] rounded hover:bg-[#F0C46C] transition-colors whitespace-nowrap"
@@ -87,7 +123,7 @@ export function TravelAndFooter({ selectedBatch, onOpenLightbox }: TravelAndFoot
                 Open in Google Maps
               </a>
               <span className="text-xs font-mono-num text-[#9A8D81]">
-                {SOCIAL_LINKS.googleMapsDisplay}
+                {mapsUrl.replace(/^https?:\/\//, '').split('?')[0]}
               </span>
             </div>
           </div>
@@ -211,15 +247,15 @@ export function TravelAndFooter({ selectedBatch, onOpenLightbox }: TravelAndFoot
           {/* Aadhya Painting Testimonial Card */}
           <div className="mt-8 hairline-card rounded-lg p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5 sm:gap-7">
             <SafeImage
-              src="/assets/brochure/aadhya_painting.jpg"
+              src={aadhyaImg}
               alt="Watercolor painting of Col Rajeev Bharwan with 3-year-old Aadhya"
               className="w-24 sm:w-32 aspect-[2/3] rounded border border-white/10 shrink-0"
               imgClassName="w-full h-full object-cover"
               onClick={() =>
                 onOpenLightbox({
-                  src: '/assets/brochure/aadhya_painting.jpg',
+                  src: aadhyaImg,
                   title: 'GHAR — Aadhya (Batch 35)',
-                  caption: '“यह स्कूल (school) भी है, और घर (ghar) भी है”',
+                  caption: texts.aadhyaQuote || '“यह स्कूल (school) भी है, और घर (ghar) भी है”',
                 })
               }
             />
@@ -228,9 +264,11 @@ export function TravelAndFooter({ selectedBatch, onOpenLightbox }: TravelAndFoot
                 Ghar
               </p>
               <blockquote className="font-display text-xl sm:text-3xl font-semibold text-[#F5F1EA] mt-1.5 leading-snug">
-                “यह स्कूल (school) भी है, और घर (ghar) भी है”
+                {texts.aadhyaQuote || '“यह स्कूल (school) भी है, और घर (ghar) भी है”'}
               </blockquote>
-              <p className="text-xs sm:text-sm text-[#C9BFB4] mt-2">– Aadhya (a 3 yr old, Batch 35)</p>
+              <p className="text-xs sm:text-sm text-[#C9BFB4] mt-2">
+                {texts.aadhyaAuthor || '– Aadhya (a 3 yr old, Batch 35)'}
+              </p>
             </div>
           </div>
         </div>
@@ -241,13 +279,13 @@ export function TravelAndFooter({ selectedBatch, onOpenLightbox }: TravelAndFoot
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           <div className="flex items-center gap-3.5">
             <img
-              src="/assets/brochure/logo.png"
-              alt="Soldier Unplugged logo"
+              src={logoSrc}
+              alt={`${brandName} logo`}
               className="w-11 h-11 rounded-full shrink-0"
             />
             <div>
               <div className="font-display text-xl font-bold uppercase tracking-[0.06em] text-[#F5F1EA]">
-                Soldier Unplugged
+                {brandName}
               </div>
               <div className="text-xs uppercase tracking-[0.16em] text-[#9A8D81]">
                 Believe You Can · Col Rajeev Bharwan @ Mumma Sir
@@ -257,25 +295,25 @@ export function TravelAndFooter({ selectedBatch, onOpenLightbox }: TravelAndFoot
 
           <div className="flex flex-wrap items-center gap-5 text-sm text-[#C9BFB4]">
             <a
-              href={SOCIAL_LINKS.instagram}
+              href={instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 hover:text-[#E5B352] transition-colors whitespace-nowrap"
             >
               <Instagram className="w-4 h-4" />
-              {SOCIAL_LINKS.instagramHandle}
+              {instagramHandle}
             </a>
             <a
-              href={SOCIAL_LINKS.youtubeChannel}
+              href={youtubeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 hover:text-[#E5B352] transition-colors whitespace-nowrap"
             >
               <Youtube className="w-4 h-4" />
-              Soldier Unplugged
+              {brandName}
             </a>
             <a
-              href={SOCIAL_LINKS.googleMaps}
+              href={mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 hover:text-[#E5B352] transition-colors whitespace-nowrap"
@@ -293,18 +331,39 @@ export function TravelAndFooter({ selectedBatch, onOpenLightbox }: TravelAndFoot
             </a>
           </div>
         </div>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-8 pt-6 border-t border-white/5 flex flex-col sm:flex-row justify-between gap-2 text-xs text-[#9A8D81]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-8 pt-6 border-t border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#9A8D81]">
           <span>Primary School Laghech Ghat, Koro Kaintahli Road, Kumarhatti, Himachal Pradesh</span>
-          <span className="font-mono-num">
-            WhatsApp Only: {CONTACTS[0].display} · {CONTACTS[1].display}
-          </span>
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="font-mono-num">
+              WhatsApp Only: {primaryDigits} · {secondaryDigits}
+            </span>
+            {isAdmin ? (
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                className="inline-flex items-center gap-1 text-[#E5B352] hover:underline cursor-pointer whitespace-nowrap"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                Admin Panel
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onAdminSignIn}
+                className="text-[#786D63] hover:text-[#C9BFB4] transition-colors cursor-pointer whitespace-nowrap"
+                title={user ? `Signed in as ${user.email}` : 'Authorized staff sign in'}
+              >
+                Admin Sign In
+              </button>
+            )}
+          </div>
         </div>
       </footer>
 
       {/* Slim Mobile Quick Action Bar (52px tall; top 56px + bottom 52px = 108px <= 15% of 812px) */}
       <div className="md:hidden fixed bottom-0 inset-x-0 z-30 h-[54px] bg-[#100B0A]/95 backdrop-blur-md border-t border-white/15 grid grid-cols-2">
         <a
-          href={`https://wa.me/${CONTACTS[0].waNumber}?text=${encodeURIComponent(
+          href={`https://wa.me/${primaryWa}?text=${encodeURIComponent(
             `Jai Hind! I want to check seat availability for ${selectedBatch.label} (${selectedBatch.dates}).`
           )}`}
           target="_blank"

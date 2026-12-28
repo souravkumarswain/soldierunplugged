@@ -1,15 +1,22 @@
 import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, ShieldCheck, X } from 'lucide-react';
 
 const NAV_LINKS = [
   { href: '#vision', label: 'Vision' },
   { href: '#training', label: 'Training' },
   { href: '#rules', label: 'Rules' },
-  { href: '#checklist', label: 'Packing' },
+  { href: '#reviews', label: 'Reviews' },
   { href: '#travel', label: 'Travel' },
 ];
 
-export function Navbar() {
+interface NavbarProps {
+  isAdmin: boolean;
+  onOpenAdmin: () => void;
+  brandName: string;
+  logoSrc: string;
+}
+
+export function Navbar({ isAdmin, onOpenAdmin, brandName, logoSrc }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [progress, setProgress] = useState(0);
   const [scrolled, setScrolled] = useState(false);
@@ -48,7 +55,7 @@ export function Navbar() {
           : 'bg-gradient-to-b from-[#100B0A]/90 to-transparent'
       }`}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
         {/* Zone 1: Brand mark */}
         <a
           href="#top"
@@ -56,12 +63,12 @@ export function Navbar() {
           onClick={(e) => scrollToSection(e, '#top')}
         >
           <img
-            src="/assets/brochure/logo.png"
+            src={logoSrc}
             alt="Soldier Unplugged emblem"
             className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover shrink-0 transition-transform duration-200 group-hover:scale-105"
           />
           <span className="font-display text-lg sm:text-xl font-bold tracking-[0.06em] uppercase text-[#F5F1EA] whitespace-nowrap shrink-0">
-            Soldier Unplugged
+            {brandName}
           </span>
         </a>
 
@@ -82,8 +89,21 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* Zone 3: 1 primary action + mobile menu toggle */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3: Admin button (admins only) + primary action + mobile menu */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onOpenAdmin();
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 text-xs font-bold uppercase tracking-[0.08em] bg-[#211916] text-[#E5B352] border border-[#E5B352]/60 rounded hover:bg-[#E5B352] hover:text-[#100B0A] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Admin
+            </button>
+          )}
           <a
             href="#enroll"
             onClick={(e) => scrollToSection(e, '#enroll')}
@@ -128,9 +148,29 @@ export function Navbar() {
             </a>
           ))}
           <a
+            href="#checklist"
+            onClick={(e) => scrollToSection(e, '#checklist')}
+            className="py-2.5 px-2 text-sm font-medium text-[#F5F1EA] border-b border-white/5 hover:text-[#E5B352] transition-colors"
+          >
+            Packing List
+          </a>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onOpenAdmin();
+              }}
+              className="mt-2 py-2.5 px-4 inline-flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.08em] bg-[#211916] text-[#E5B352] border border-[#E5B352]/60 rounded"
+            >
+              <ShieldCheck className="w-4 h-4" />
+              Open Admin Dashboard
+            </button>
+          )}
+          <a
             href="#enroll"
             onClick={(e) => scrollToSection(e, '#enroll')}
-            className="mt-2.5 py-2.5 px-4 text-center text-xs font-bold uppercase tracking-[0.08em] bg-[#E5B352] text-[#100B0A] rounded"
+            className="mt-2 py-2.5 px-4 text-center text-xs font-bold uppercase tracking-[0.08em] bg-[#E5B352] text-[#100B0A] rounded"
           >
             Check Seat &amp; Enroll
           </a>

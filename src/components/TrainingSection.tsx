@@ -10,7 +10,15 @@ import type { LightboxAsset } from './LightboxModal';
 
 interface TrainingSectionProps {
   onOpenLightbox: (asset: LightboxAsset) => void;
+  images: Record<string, string>;
 }
+
+const METHOD_IMAGE_KEYS = [
+  'methodPersonal',
+  'methodReflective',
+  'methodExamples',
+  'methodMilitary',
+];
 
 type CategoryFilter = 'all' | 'ssb' | 'mind' | 'character' | 'relationships';
 
@@ -22,7 +30,7 @@ const FILTERS: { id: CategoryFilter; label: string }[] = [
   { id: 'relationships', label: 'Relationships' },
 ];
 
-export function TrainingSection({ onOpenLightbox }: TrainingSectionProps) {
+export function TrainingSection({ onOpenLightbox, images }: TrainingSectionProps) {
   const [filter, setFilter] = useState<CategoryFilter>('all');
 
   const visibleOfferings =
@@ -35,7 +43,7 @@ export function TrainingSection({ onOpenLightbox }: TrainingSectionProps) {
         {/* Top group cheering banner */}
         <div className="relative h-36 sm:h-48 lg:h-56 w-full overflow-hidden">
           <SafeImage
-            src="/assets/brochure/offerings_banner.jpg"
+            src={images.offeringsBanner}
             alt="Large batch of Soldier Unplugged trainees celebrating in formals"
             className="w-full h-full"
             imgClassName="w-full h-full object-cover object-center"
@@ -139,17 +147,19 @@ export function TrainingSection({ onOpenLightbox }: TrainingSectionProps) {
           </p>
 
           <div className="grid grid-cols-2 gap-3 sm:gap-5">
-            {METHODOLOGY_ITEMS.map((item) => (
+            {METHODOLOGY_ITEMS.map((item, idx) => {
+              const imgSrc = images[METHOD_IMAGE_KEYS[idx]] || item.image;
+              return (
               <figure key={item.title} className="group">
                 <div className="relative rounded-lg overflow-hidden border border-white/10 aspect-[4/3] bg-[#181210]">
                   <SafeImage
-                    src={item.image}
+                    src={imgSrc}
                     alt={item.title}
                     className="w-full h-full"
                     imgClassName="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
                     onClick={() =>
                       onOpenLightbox({
-                        src: item.image,
+                        src: imgSrc,
                         title: item.title,
                         caption: item.caption,
                       })
@@ -168,7 +178,8 @@ export function TrainingSection({ onOpenLightbox }: TrainingSectionProps) {
                   </p>
                 </figcaption>
               </figure>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

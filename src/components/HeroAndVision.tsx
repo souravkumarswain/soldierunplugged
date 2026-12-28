@@ -1,19 +1,27 @@
 import { ArrowRight, MessageCircle, FileDown } from 'lucide-react';
-import { BATCHES, CONTACTS, PDF_BROCHURE_URL, type BatchInfo } from '../data/brochure';
+import { PDF_BROCHURE_URL } from '../data/brochure';
+import type { ManagedBatch } from '../lib/cms';
 import { SafeImage } from './SafeImage';
 import type { LightboxAsset } from './LightboxModal';
 
 interface HeroAndVisionProps {
-  selectedBatch: BatchInfo;
-  onSelectBatch: (batch: BatchInfo) => void;
+  batches: ManagedBatch[];
+  selectedBatch: ManagedBatch;
+  onSelectBatch: (batch: ManagedBatch) => void;
   onOpenLightbox: (asset: LightboxAsset) => void;
+  texts: Record<string, string>;
+  images: Record<string, string>;
 }
 
 export function HeroAndVision({
+  batches,
   selectedBatch,
   onSelectBatch,
   onOpenLightbox,
+  texts,
+  images,
 }: HeroAndVisionProps) {
+  const waPrimary = `91${(texts.contactPrimary || '9518175109').replace(/\D/g, '').slice(-10)}`;
   return (
     <>
       {/* PAGE 1: HERO */}
@@ -24,7 +32,7 @@ export function HeroAndVision({
         {/* Dramatic background portrait properly framed on both mobile & desktop */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <img
-            src="/assets/brochure/hero_portrait.jpg"
+            src={images.heroPortrait}
             alt="Col Rajeev Bharwan inspecting a traditional kukri"
             referrerPolicy="no-referrer"
             className="absolute top-12 left-1/2 -translate-x-1/2 w-[112%] sm:w-[88%] md:w-auto h-[54svh] sm:h-[68svh] md:h-[82%] lg:h-[88%] md:left-auto md:translate-x-0 md:top-6 md:right-[1%] lg:right-[5%] max-w-none object-contain object-top md:object-right-top opacity-95"
@@ -41,24 +49,24 @@ export function HeroAndVision({
           {/* Emblem & Compass Cards — Exact artwork from PDF Page 1 */}
           <div className="hidden sm:flex items-center gap-4 pt-6">
             <SafeImage
-              src="/assets/brochure/emblem_card.jpg"
+              src={images.emblemCard}
               alt="Col Rajeev Bharwan Emblem"
               className="w-40 lg:w-44 aspect-[3/2] rounded border border-[#E5B352]/25 hover:border-[#E5B352]/60 transition-colors"
               onClick={() =>
                 onOpenLightbox({
-                  src: '/assets/brochure/emblem_card.jpg',
+                  src: images.emblemCard,
                   title: 'Col. Rajeev Bharwan',
                   caption: 'Veteran Infantry Officer · Gorkha Rifles · Airborne Regiment',
                 })
               }
             />
             <SafeImage
-              src="/assets/brochure/compass_card.jpg"
+              src={images.compassCard}
               alt="If you are seeking, you will find — Col Rajeev Bharwan @ Mumma Sir"
               className="w-40 lg:w-44 aspect-[3/2] rounded border border-[#E5B352]/25 hover:border-[#E5B352]/60 transition-colors"
               onClick={() =>
                 onOpenLightbox({
-                  src: '/assets/brochure/compass_card.jpg',
+                  src: images.compassCard,
                   title: 'If you are seeking, you will find.',
                   caption: 'Col Rajeev Bharwan @ Mumma Sir',
                 })
@@ -69,28 +77,24 @@ export function HeroAndVision({
           {/* Primary Headline Lockup */}
           <div className="max-w-3xl">
             <div className="hidden sm:flex items-center gap-2.5 text-sm font-medium tracking-[0.14em] uppercase text-[#E5B352] mb-3">
-              <span>Believe You Can</span>
-              <span aria-hidden="true">·</span>
-              <span>Kaithali, Himachal Pradesh</span>
+              <span>{texts.heroKicker}</span>
             </div>
 
             <h1 className="font-display font-bold uppercase text-[#F5F1EA] leading-[0.94] tracking-[0.02em] text-[clamp(3.1rem,9.5vw,6.2rem)]">
-              Soldier Unplugged
+              {texts.heroTitle}
             </h1>
 
             <p className="font-display font-semibold uppercase text-[#E5B352] tracking-[0.12em] text-[clamp(1.25rem,3.4vw,2.35rem)] mt-2">
-              Mentorship Programme
+              {texts.heroSubtitle}
             </p>
 
             <p className="text-xs sm:text-sm md:text-base uppercase tracking-[0.16em] text-[#F5F1EA]/90 font-medium mt-3">
-              Not just for SSB but for holistic life training
+              {texts.heroTagline}
             </p>
 
             <p className="text-sm sm:text-base text-[#C9BFB4] mt-3 max-w-xl leading-relaxed">
-              Physical, Mental, Emotional, Social &amp; Spiritual Self-Growth &amp; Self-Healing.{' '}
-              <span className="text-[#E5B352] font-medium">
-                Transforming for life – one complete “YOU”
-              </span>
+              {texts.heroDescription}{' '}
+              <span className="text-[#E5B352] font-medium">{texts.heroHighlight}</span>
             </p>
           </div>
 
@@ -100,7 +104,7 @@ export function HeroAndVision({
               Select a batch to check seat availability
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl">
-              {BATCHES.map((batch) => {
+              {batches.slice(0, 3).map((batch) => {
                 const isSelected = selectedBatch.id === batch.id;
                 return (
                   <button
@@ -147,7 +151,7 @@ export function HeroAndVision({
                 <ArrowRight className="w-4 h-4" />
               </a>
               <a
-                href={`https://wa.me/${CONTACTS[0].waNumber}?text=${encodeURIComponent(
+                href={`https://wa.me/${waPrimary}?text=${encodeURIComponent(
                   `Jai Hind! I would like to check seat availability for ${selectedBatch.label} (${selectedBatch.dates}).`
                 )}`}
                 target="_blank"
@@ -169,12 +173,9 @@ export function HeroAndVision({
 
             <div className="text-xs sm:text-sm text-[#C9BFB4] lg:ml-auto lg:text-right">
               <div className="font-mono-num text-[#E5B352] font-semibold tracking-wider">
-                {CONTACTS[0].display}, {CONTACTS[1].display}
+                {texts.contactPrimary}, {texts.contactSecondary}
               </div>
-              <div className="mt-0.5 text-[#9A8D81]">
-                Col. Rajeev Bharwan @ <span className="italic text-[#F5F1EA]">Mumma Sir</span>{' '}
-                (WhatsApp Only, Please)
-              </div>
+              <div className="mt-0.5 text-[#9A8D81]">{texts.contactCaption}</div>
             </div>
           </div>
         </div>
@@ -187,13 +188,13 @@ export function HeroAndVision({
             {/* Portrait Column */}
             <div className="lg:col-span-5 lg:sticky lg:top-20 flex flex-col gap-3">
               <SafeImage
-                src="/assets/brochure/vision_portrait.jpg"
+                src={images.visionPortrait}
                 alt="Col Rajeev Bharwan standing in uniform wearing a maroon beret"
                 className="w-full max-w-[260px] sm:max-w-sm mx-auto lg:max-w-none aspect-[4/5] rounded-lg border border-white/10 bg-[#181210]"
                 imgClassName="w-full h-full object-cover object-top"
                 onClick={() =>
                   onOpenLightbox({
-                    src: '/assets/brochure/vision_portrait.jpg',
+                    src: images.visionPortrait,
                     title: 'Col Rajeev Bharwan @ Mumma Sir',
                     caption: '29 years of service · Gorkha Rifles · Airborne Regiment',
                   })
@@ -203,12 +204,12 @@ export function HeroAndVision({
               {/* Mobile visibility for Emblem & Compass cards */}
               <div className="grid grid-cols-2 gap-2.5 sm:hidden max-w-[280px] mx-auto w-full">
                 <SafeImage
-                  src="/assets/brochure/emblem_card.jpg"
+                  src={images.emblemCard}
                   alt="Col Rajeev Bharwan Emblem"
                   className="aspect-[3/2] rounded border border-[#E5B352]/25"
                 />
                 <SafeImage
-                  src="/assets/brochure/compass_card.jpg"
+                  src={images.compassCard}
                   alt="If you are seeking, you will find"
                   className="aspect-[3/2] rounded border border-[#E5B352]/25"
                 />
@@ -241,22 +242,13 @@ export function HeroAndVision({
               <div className="section-rule mt-3 mb-5" />
 
               <p className="font-display text-xl sm:text-2xl font-semibold text-[#E5B352] mb-4">
-                Jai Hind!
+                {texts.visionGreeting}
               </p>
 
               <div className="space-y-3.5 text-sm sm:text-[15px] leading-[1.65] text-[#D8CFC6] max-w-[66ch]">
-                <p>
-                  I am Col Rajeev Bharwan @ Mumma Sir – a young, proud veteran with 29 years of
-                  experience and the heart of a 21-year-old soldier. I served as a hardcore Infantry
-                  officer, commissioned into the Gorkha Rifles, and had the honour of commanding an
-                  elite Airborne Regiment. Soldiering is not just my profession; it is my identity.
-                </p>
+                <p>{texts.visionP1}</p>
 
-                <p>
-                  I am a thinker who questions, a learner who never stops, a doer who believes in
-                  action, and an explorer of human potential. Above all, I am deeply passionate
-                  about shaping lives and awakening the warrior within every individual.
-                </p>
+                <p>{texts.visionP2}</p>
 
                 <p>
                   I belong to the old school of values, but my spirit is forever young. I live by

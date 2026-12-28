@@ -1,0 +1,212 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "An authorized administrator email permitted to manage site content, batches, reviews, and other admins.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 254,
+          "pattern": "^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$",
+          "description": "Lowercase verified Google email address of the admin."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional friendly label for the admin."
+        },
+        "addedBy": {
+          "type": "string",
+          "maxLength": 254,
+          "description": "Email of the admin who granted access."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["email", "addedBy", "createdAt"]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Live editable copy and image URL overrides for the Soldier Unplugged landing page.",
+      "type": "object",
+      "properties": {
+        "texts": {
+          "type": "object",
+          "description": "Map of editable text field keys to updated strings."
+        },
+        "images": {
+          "type": "object",
+          "description": "Map of editable image slot keys to image URLs (relative asset paths or https URLs)."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 254,
+          "description": "Email of the admin who saved the last update."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last content update."
+        }
+      },
+      "required": ["texts", "images", "updatedBy", "updatedAt"]
+    },
+    "Batch": {
+      "title": "Batch",
+      "description": "Mentorship batch entry. The 3 most upcoming non-archived batches display publicly; others remain queued.",
+      "type": "object",
+      "properties": {
+        "batchNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "Batch number or short code, e.g. 45."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Display label, e.g. BATCH 45."
+        },
+        "dates": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 60,
+          "description": "Formatted date text shown on hero cards."
+        },
+        "startDate": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "ISO start date used to sort upcoming queue chronologically."
+        },
+        "endDate": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "ISO end date used to detect completed batches."
+        },
+        "duration": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Duration description, e.g. 21 Days Residential."
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "If true, batch is hidden from public display and queue promotion."
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 254,
+          "description": "Email of the admin who created this batch."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "batchNumber",
+        "label",
+        "dates",
+        "startDate",
+        "endDate",
+        "duration",
+        "archived",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Participant review with 1-5 star rating and a 50-70 word message awaiting admin approval.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the verified Google user who submitted the review."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Public reviewer display name."
+        },
+        "batchLabel": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional batch reference such as Batch 34."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 150,
+          "maxLength": 800,
+          "description": "Review message (50 to 70 words enforced in client validation)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "description": "Moderation state controlled strictly by admins."
+        },
+        "reviewedBy": {
+          "type": "string",
+          "maxLength": 254,
+          "description": "Admin email that last approved or rejected the review."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server submission timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "authorUid",
+        "authorName",
+        "batchLabel",
+        "rating",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminEmail}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role allowlist keyed by lowercase email address."
+    },
+    "/site_content/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Publicly readable CMS overrides (docId: main); writable only by admins."
+    },
+    "/batches/{batchId}": {
+      "schema": { "$ref": "#/entities/Batch" },
+      "description": "Mentorship batch schedule and queue; top 3 upcoming displayed publicly."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Submitted participant reviews; only approved reviews are publicly readable."
+    }
+  }
+}
