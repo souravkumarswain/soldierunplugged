@@ -19,6 +19,7 @@ import {
   type ManagedBatch,
   type UserReview,
 } from './lib/cms';
+import { generateBrochurePdf } from './lib/generateBrochurePdf';
 import {
   auth,
   BOOTSTRAPPED_ADMIN_EMAIL,
@@ -49,6 +50,7 @@ function LandingApp() {
   const [authReady, setAuthReady] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [adminAuthNotice, setAdminAuthNotice] = useState('');
+  const [pdfGenerating, setPdfGenerating] = useState(false);
 
   const [texts, setTexts] = useState<Record<string, string>>(DEFAULT_TEXTS);
   const [images, setImages] = useState<Record<string, string>>(DEFAULT_IMAGES);
@@ -237,6 +239,23 @@ function LandingApp() {
     }
   }, [loadApprovedReviews, loadMyReviews, user]);
 
+  const handleDownloadPdf = useCallback(async () => {
+    if (pdfGenerating) return;
+    setPdfGenerating(true);
+    try {
+      await generateBrochurePdf({
+        batches: activeDisplayedBatches,
+        texts,
+        images,
+      });
+    } catch {
+      setAdminAuthNotice('Could not generate PDF right now. Please try again.');
+      setTimeout(() => setAdminAuthNotice(''), 4000);
+    } finally {
+      setPdfGenerating(false);
+    }
+  }, [activeDisplayedBatches, images, pdfGenerating, texts]);
+
   return (
     <div className="min-h-screen bg-[#100B0A] text-[#F5F1EA]">
       <Navbar
@@ -263,6 +282,8 @@ function LandingApp() {
           onOpenLightbox={setLightboxAsset}
           texts={texts}
           images={images}
+          onDownloadPdf={() => void handleDownloadPdf()}
+          pdfGenerating={pdfGenerating}
         />
         <SocialAndJoin onOpenLightbox={setLightboxAsset} texts={texts} images={images} />
         <TrainingSection onOpenLightbox={setLightboxAsset} images={images} />
@@ -300,6 +321,8 @@ function LandingApp() {
           user={user}
           onAdminSignIn={() => void handleAdminSignIn()}
           onOpenAdmin={() => setAdminOpen(true)}
+          onDownloadPdf={() => void handleDownloadPdf()}
+          pdfGenerating={pdfGenerating}
         />
       </main>
 
@@ -317,6 +340,8 @@ function LandingApp() {
           onBatchesChanged={handleBatchesChanged}
           onContentSaved={handleContentSaved}
           onPublicReviewsChanged={handlePublicReviewsChanged}
+          onDownloadPdf={() => void handleDownloadPdf()}
+          pdfGenerating={pdfGenerating}
         />
       )}
     </div>

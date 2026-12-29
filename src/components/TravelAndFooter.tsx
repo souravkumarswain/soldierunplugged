@@ -5,6 +5,7 @@ import {
   ExternalLink,
   FileDown,
   Instagram,
+  Loader2,
   MapPin,
   MessageCircle,
   Navigation,
@@ -13,7 +14,6 @@ import {
 } from 'lucide-react';
 import {
   NEAREST_POINTS,
-  PDF_BROCHURE_URL,
   ROUTE_STOPS,
   SOCIAL_LINKS,
 } from '../data/brochure';
@@ -30,6 +30,8 @@ interface TravelAndFooterProps {
   user: User | null;
   onAdminSignIn: () => void;
   onOpenAdmin: () => void;
+  onDownloadPdf: () => void;
+  pdfGenerating: boolean;
 }
 
 export function TravelAndFooter({
@@ -41,6 +43,8 @@ export function TravelAndFooter({
   user,
   onAdminSignIn,
   onOpenAdmin,
+  onDownloadPdf,
+  pdfGenerating,
 }: TravelAndFooterProps) {
   const [activeStopId, setActiveStopId] = useState('kaithali');
   const [showTop, setShowTop] = useState(false);
@@ -321,14 +325,19 @@ export function TravelAndFooter({
               <ExternalLink className="w-4 h-4" />
               Google Maps
             </a>
-            <a
-              href={PDF_BROCHURE_URL}
-              download
-              className="inline-flex items-center gap-1.5 hover:text-[#E5B352] transition-colors whitespace-nowrap"
+            <button
+              type="button"
+              onClick={onDownloadPdf}
+              disabled={pdfGenerating}
+              className="inline-flex items-center gap-1.5 hover:text-[#E5B352] disabled:opacity-60 transition-colors whitespace-nowrap cursor-pointer"
             >
-              <FileDown className="w-4 h-4" />
-              Brochure PDF
-            </a>
+              {pdfGenerating ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <FileDown className="w-4 h-4" />
+              )}
+              {pdfGenerating ? 'Preparing PDF...' : 'Brochure PDF'}
+            </button>
           </div>
         </div>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-8 pt-6 border-t border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#9A8D81]">

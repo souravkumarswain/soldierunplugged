@@ -1,5 +1,4 @@
-import { ArrowRight, MessageCircle, FileDown } from 'lucide-react';
-import { PDF_BROCHURE_URL } from '../data/brochure';
+import { ArrowRight, MessageCircle, FileDown, Loader2 } from 'lucide-react';
 import type { ManagedBatch } from '../lib/cms';
 import { SafeImage } from './SafeImage';
 import type { LightboxAsset } from './LightboxModal';
@@ -11,6 +10,8 @@ interface HeroAndVisionProps {
   onOpenLightbox: (asset: LightboxAsset) => void;
   texts: Record<string, string>;
   images: Record<string, string>;
+  onDownloadPdf: () => void;
+  pdfGenerating: boolean;
 }
 
 export function HeroAndVision({
@@ -20,6 +21,8 @@ export function HeroAndVision({
   onOpenLightbox,
   texts,
   images,
+  onDownloadPdf,
+  pdfGenerating,
 }: HeroAndVisionProps) {
   const waPrimary = `91${(texts.contactPrimary || '9518175109').replace(/\D/g, '').slice(-10)}`;
   return (
@@ -161,14 +164,19 @@ export function HeroAndVision({
                 <MessageCircle className="w-4 h-4 text-[#E5B352]" />
                 WhatsApp Only
               </a>
-              <a
-                href={PDF_BROCHURE_URL}
-                download
-                className="inline-flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium text-[#C9BFB4] hover:text-[#F5F1EA] transition-colors whitespace-nowrap shrink-0"
+              <button
+                type="button"
+                onClick={onDownloadPdf}
+                disabled={pdfGenerating}
+                className="inline-flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium text-[#C9BFB4] hover:text-[#F5F1EA] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <FileDown className="w-4 h-4" />
-                Download PDF
-              </a>
+                {pdfGenerating ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <FileDown className="w-4 h-4" />
+                )}
+                {pdfGenerating ? 'Preparing PDF...' : 'Download PDF'}
+              </button>
             </div>
 
             <div className="text-xs sm:text-sm text-[#C9BFB4] lg:ml-auto lg:text-right">

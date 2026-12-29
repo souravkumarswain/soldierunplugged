@@ -16,7 +16,9 @@ import {
   Archive,
   CalendarPlus,
   Check,
+  FileDown,
   Image as ImageIcon,
+  Loader2,
   LogOut,
   Plus,
   RotateCcw,
@@ -63,6 +65,8 @@ interface AdminPanelProps {
   onBatchesChanged: (next: ManagedBatch[]) => void;
   onContentSaved: (texts: Record<string, string>, images: Record<string, string>) => void;
   onPublicReviewsChanged: () => void;
+  onDownloadPdf: () => void;
+  pdfGenerating: boolean;
 }
 
 export function AdminPanel({
@@ -76,6 +80,8 @@ export function AdminPanel({
   onBatchesChanged,
   onContentSaved,
   onPublicReviewsChanged,
+  onDownloadPdf,
+  pdfGenerating,
 }: AdminPanelProps) {
   const [tab, setTab] = useState<AdminTab>('batches');
   const [notice, setNotice] = useState('');
@@ -560,6 +566,22 @@ export function AdminPanel({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onDownloadPdf}
+              disabled={pdfGenerating}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#E5B352] bg-[#211916] border border-[#E5B352]/40 rounded hover:bg-[#E5B352] hover:text-[#100B0A] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
+              title="Download brochure PDF with latest batches, text & photos"
+            >
+              {pdfGenerating ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <FileDown className="w-3.5 h-3.5" />
+              )}
+              <span className="hidden sm:inline">
+                {pdfGenerating ? 'Generating...' : 'Download PDF'}
+              </span>
+            </button>
             <button
               type="button"
               onClick={async () => {
