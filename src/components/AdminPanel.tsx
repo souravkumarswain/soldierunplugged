@@ -14,12 +14,14 @@ import {
 } from 'firebase/firestore';
 import {
   Archive,
+  Bell,
   CalendarPlus,
   Check,
   FileDown,
   Image as ImageIcon,
   Loader2,
   LogOut,
+  Pin,
   Plus,
   RotateCcw,
   Save,
@@ -42,9 +44,12 @@ import {
   isSafeGalleryImageUrl,
   isSafeImageUrl,
   partitionBatches,
+  sortNotices,
   type AdminRecord,
   type GalleryPhoto,
   type ManagedBatch,
+  type NoticeItem,
+  type NoticeTag,
   type UserReview,
 } from '../lib/cms';
 import {
@@ -56,7 +61,7 @@ import {
   signOutUser,
 } from '../lib/firebase';
 
-type AdminTab = 'batches' | 'gallery' | 'reviews' | 'content' | 'admins';
+type AdminTab = 'batches' | 'notices' | 'gallery' | 'reviews' | 'content' | 'admins';
 
 interface AdminPanelProps {
   open: boolean;
@@ -64,10 +69,12 @@ interface AdminPanelProps {
   user: User;
   batches: ManagedBatch[];
   usingDefaultBatches: boolean;
+  notices: NoticeItem[];
   galleryPhotos: GalleryPhoto[];
   contentTexts: Record<string, string>;
   contentImages: Record<string, string>;
   onBatchesChanged: (next: ManagedBatch[]) => void;
+  onNoticesChanged: (next: NoticeItem[]) => void;
   onGalleryChanged: (next: GalleryPhoto[]) => void;
   onContentSaved: (texts: Record<string, string>, images: Record<string, string>) => void;
   onPublicReviewsChanged: () => void;
@@ -81,10 +88,12 @@ export function AdminPanel({
   user,
   batches,
   usingDefaultBatches,
+  notices,
   galleryPhotos,
   contentTexts,
   contentImages,
   onBatchesChanged,
+  onNoticesChanged,
   onGalleryChanged,
   onContentSaved,
   onPublicReviewsChanged,
@@ -103,6 +112,13 @@ export function AdminPanel({
   const [datesDisplay, setDatesDisplay] = useState('');
   const [duration, setDuration] = useState('21 Days Residential');
   const [editingBatchId, setEditingBatchId] = useState<string | null>(null);
+
+  // Notice Board form state
+  const [noticeTitle, setNoticeTitle] = useState('');
+  const [noticeMessage, setNoticeMessage] = useState('');
+  const [noticeTag, setNoticeTag] = useState<NoticeTag>('info');
+  const [noticePinned, setNoticePinned] = useState(false);
+  const [editingNoticeId, setEditingNoticeId] = useState<string | null>(null);
 
   // Gallery form state
   const [galleryImageUrl, setGalleryImageUrl] = useState('');
@@ -603,6 +619,115 @@ export function AdminPanel({
     }
   };
 
+  // Notice Board handlers
+  const resetNoticeForm = () => {
+    setNoticeTitle('');
+    setNoticeMessage('');
+    setNoticeTag('info');
+    setNoticePinned(false);
+    setEditingNoticeId(null);
+  };
+
+  const handleSaveNotice = async (e: FormEvent) => {
+    e.preventDefault();
+    setError('');
+    const titleVal = noticeTitle.trim().slice(0, 120);
+    const msgVal = noticeMessage.trim().slice(0, 600);
+    if (titleVal.length < 2) {
+      setError('Please enter a notice title (at least 2 characters).');
+      return;
+    }
+    if (msgVal.length < 2) {
+      setError('Please enter a notice message (at least 2 characters).');
+      return;
+    }
+
+    setBusy(true);
+    try {
+      if (editingNoticeId) {
+        await updateDoc(doc(db, 'notices', editingNoticeId), {
+          title: titleVal,
+          message: msgVal,
+          tag: noticeTag,
+          pinned: noticePinned,
+          updatedAt: serverTimestamp(),
+        });
+        onNoticesChanged(
+          sortNotices(
+            notices.map((n) =>
+              n.id === editingNoticeId
+                ? { ...n, title: titleVal, message: msgVal, tag: noticeTag, pinned: noticePinned }
+                : n
+            )
+          )
+        );
+        showSuccess('Notice updated.');
+      } else {
+        const id = makeSafeId('ntc');
+        await setDoc(doc(db, 'notices', id), {
+          title: titleVal,
+          message: msgVal,
+          tag: noticeTag,
+          pinned: noticePinned,
+          createdBy: callerEmail,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        const created: NoticeItem = {
+          id,
+          title: titleVal,
+          message: msgVal,
+          tag: noticeTag,
+          pinned: noticePinned,
+          createdBy: callerEmail,
+          createdAt: { seconds: Math.floor(Date.now() / 1000), nanoseconds: 0 },
+        };
+        onNoticesChanged(sortNotices([created, ...notices]));
+        showSuccess('Notice published to the Notice Board!');
+      }
+      resetNoticeForm();
+    } catch (err) {
+      setError('Could not save notice. Please try again.');
+      handleFirestoreError(err, OperationType.WRITE, 'notices');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleTogglePinNotice = async (item: NoticeItem) => {
+    setBusy(true);
+    try {
+      await updateDoc(doc(db, 'notices', item.id), {
+        pinned: !item.pinned,
+        updatedAt: serverTimestamp(),
+      });
+      onNoticesChanged(
+        sortNotices(notices.map((n) => (n.id === item.id ? { ...n, pinned: !n.pinned } : n)))
+      );
+      showSuccess(item.pinned ? 'Notice unpinned.' : 'Notice pinned to top.');
+    } catch (err) {
+      setError('Could not update pin state.');
+      handleFirestoreError(err, OperationType.UPDATE, `notices/${item.id}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDeleteNotice = async (item: NoticeItem) => {
+    setBusy(true);
+    try {
+      await deleteDoc(doc(db, 'notices', item.id));
+      onNoticesChanged(notices.filter((n) => n.id !== item.id));
+      if (editingNoticeId === item.id) resetNoticeForm();
+      showSuccess('Notice deleted.');
+    } catch (err) {
+      setError('Could not delete notice.');
+      handleFirestoreError(err, OperationType.DELETE, `notices/${item.id}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const pendingReviewsCount = allReviews.filter((r) => r.status === 'pending').length;
   const filteredReviews = allReviews.filter((r) => r.status === reviewFilter);
 
@@ -733,6 +858,10 @@ export function AdminPanel({
           {(
             [
               { id: 'batches', label: 'Batches & Queue' },
+              {
+                id: 'notices',
+                label: notices.length > 0 ? `Notices (${notices.length})` : 'Notices',
+              },
               {
                 id: 'gallery',
                 label: galleryPhotos.length > 0 ? `Gallery (${galleryPhotos.length})` : 'Gallery',
@@ -1141,6 +1270,181 @@ export function AdminPanel({
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* TAB: NOTICE BOARD */}
+          {tab === 'notices' && (
+            <div className="space-y-6">
+              <form
+                onSubmit={handleSaveNotice}
+                className="hairline-card rounded-lg p-4 sm:p-5 space-y-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-display text-lg uppercase tracking-wide text-[#E5B352] flex items-center gap-2">
+                    <Bell className="w-4 h-4" />
+                    {editingNoticeId ? 'Edit Notice' : 'Post New Notice'}
+                  </h3>
+                  {editingNoticeId && (
+                    <button
+                      type="button"
+                      onClick={resetNoticeForm}
+                      className="text-xs text-[#9A8D81] hover:text-[#F5F1EA] cursor-pointer"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="sm:col-span-2">
+                    <label className="block text-[11px] uppercase tracking-wider text-[#C9BFB4] mb-1">
+                      Headline *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={120}
+                      value={noticeTitle}
+                      onChange={(e) => setNoticeTitle(e.target.value)}
+                      placeholder="e.g. Reporting time update for Batch 45"
+                      className="w-full px-3 py-2 text-sm rounded bg-[#100B0A] border border-white/15 text-[#F5F1EA] focus:border-[#E5B352] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-wider text-[#C9BFB4] mb-1">
+                      Category
+                    </label>
+                    <select
+                      value={noticeTag}
+                      onChange={(e) => setNoticeTag(e.target.value as NoticeTag)}
+                      className="w-full px-3 py-2 text-sm rounded bg-[#100B0A] border border-white/15 text-[#F5F1EA] focus:border-[#E5B352] focus:outline-none"
+                    >
+                      <option value="info">General Notice</option>
+                      <option value="batch">Batch Update</option>
+                      <option value="event">Event</option>
+                      <option value="urgent">Urgent</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-[11px] uppercase tracking-wider text-[#C9BFB4]">
+                      Notice Message *
+                    </label>
+                    <span className="text-[11px] font-mono-num text-[#786D63]">
+                      {noticeMessage.length}/600
+                    </span>
+                  </div>
+                  <textarea
+                    rows={3}
+                    required
+                    maxLength={600}
+                    value={noticeMessage}
+                    onChange={(e) => setNoticeMessage(e.target.value)}
+                    placeholder="Write the latest news, update, or instruction for candidates..."
+                    className="w-full px-3 py-2 text-sm rounded bg-[#100B0A] border border-white/15 text-[#F5F1EA] focus:border-[#E5B352] focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <label className="inline-flex items-center gap-2 text-xs text-[#C9BFB4] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={noticePinned}
+                      onChange={(e) => setNoticePinned(e.target.checked)}
+                      className="accent-[#E5B352] w-4 h-4"
+                    />
+                    Pin to top of Notice Board
+                  </label>
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold uppercase tracking-wider bg-[#E5B352] text-[#100B0A] rounded hover:bg-[#F0C46C] disabled:opacity-50 cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                    {editingNoticeId ? 'Update Notice' : 'Publish Notice'}
+                  </button>
+                </div>
+              </form>
+
+              <div className="space-y-3">
+                <h3 className="text-xs uppercase tracking-[0.14em] text-[#E5B352] font-semibold">
+                  Published Notices ({notices.length})
+                </h3>
+                {notices.length === 0 ? (
+                  <p className="text-sm text-[#9A8D81]">
+                    No announcements posted yet. Use the form above to notify visitors!
+                  </p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {notices.map((item) => (
+                      <div
+                        key={item.id}
+                        className="hairline-card rounded-lg p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
+                      >
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                            <span className="font-bold uppercase tracking-wider text-[#E5B352]">
+                              {item.tag}
+                            </span>
+                            {item.pinned && (
+                              <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold uppercase">
+                                <Pin className="w-3 h-3" />
+                                Pinned
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-sm font-semibold text-[#F5F1EA]">{item.title}</div>
+                          <p className="text-xs text-[#C9BFB4] line-clamp-2 whitespace-pre-line">
+                            {item.message}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePinNotice(item)}
+                            disabled={busy}
+                            className={`p-1.5 rounded border cursor-pointer ${
+                              item.pinned
+                                ? 'bg-[#2A1E15] border-[#E5B352]/60 text-[#E5B352]'
+                                : 'bg-[#211916] border-white/15 text-[#9A8D81] hover:text-[#E5B352]'
+                            }`}
+                            title={item.pinned ? 'Unpin notice' : 'Pin notice to top'}
+                            aria-label={item.pinned ? 'Unpin notice' : 'Pin notice to top'}
+                          >
+                            <Pin className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingNoticeId(item.id);
+                              setNoticeTitle(item.title);
+                              setNoticeMessage(item.message);
+                              setNoticeTag(item.tag);
+                              setNoticePinned(item.pinned);
+                            }}
+                            className="px-2.5 py-1.5 text-[11px] font-semibold rounded bg-[#211916] border border-white/15 text-[#F5F1EA] hover:border-[#E5B352] cursor-pointer"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteNotice(item)}
+                            disabled={busy}
+                            className="p-1.5 rounded bg-[#211916] border border-white/15 text-[#9A8D81] hover:text-[#F87171] cursor-pointer"
+                            aria-label={`Delete notice ${item.title}`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
                         </div>
                       </div>
                     ))}

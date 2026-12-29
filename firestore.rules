@@ -149,6 +149,24 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidNotice(data) {
+      return data.keys().hasAll([
+          'title', 'message', 'tag', 'pinned',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'message', 'tag', 'pinned',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.message is string && data.message.size() >= 2 && data.message.size() <= 600
+        && data.tag in ['info', 'batch', 'event', 'urgent']
+        && data.pinned is bool
+        && isValidEmail(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // /admins/{adminEmail} — role allowlist keyed by lowercase email
     match /admins/{adminEmail} {
       // Users may check only their own admin record; admins may read any record
@@ -267,6 +285,28 @@ service cloud.firestore {
           'imageUrl', 'caption', 'message', 'batchLabel', 'updatedAt'
         ]);
       allow delete: if isAdmin() && isValidId(photoId);
+    }
+
+    // /notices/{noticeId} — public Notice Board announcements managed by admins
+    match /notices/{noticeId} {
+      allow get: if isValidId(noticeId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(noticeId)
+        && isValidNotice(incoming())
+        && incoming().createdBy == callerEmail()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(noticeId)
+        && isValidNotice(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'message', 'tag', 'pinned', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(noticeId);
     }
   }
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu, ShieldCheck, X } from 'lucide-react';
+import { Bell, Menu, ShieldCheck, X } from 'lucide-react';
 
 const NAV_LINKS = [
   { href: '#vision', label: 'Vision' },
@@ -15,9 +15,10 @@ interface NavbarProps {
   onOpenAdmin: () => void;
   brandName: string;
   logoSrc: string;
+  noticeCount: number;
 }
 
-export function Navbar({ isAdmin, onOpenAdmin, brandName, logoSrc }: NavbarProps) {
+export function Navbar({ isAdmin, onOpenAdmin, brandName, logoSrc, noticeCount }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [progress, setProgress] = useState(0);
   const [scrolled, setScrolled] = useState(false);
@@ -90,8 +91,23 @@ export function Navbar({ isAdmin, onOpenAdmin, brandName, logoSrc }: NavbarProps
           ))}
         </nav>
 
-        {/* Zone 3: Admin button (admins only) + primary action + mobile menu */}
+        {/* Zone 3: Notice Bell + Admin button (admins only) + primary action + mobile menu */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <a
+            href="#notices"
+            onClick={(e) => scrollToSection(e, '#notices')}
+            className="relative inline-flex items-center justify-center w-9 h-9 rounded text-[#C9BFB4] hover:text-[#E5B352] hover:bg-white/5 transition-colors shrink-0"
+            aria-label={noticeCount > 0 ? `Notice Board (${noticeCount} updates)` : 'Notice Board'}
+            title="Notice Board"
+          >
+            <Bell className="w-4 h-4" />
+            {noticeCount > 0 && (
+              <span
+                className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#E5B352]"
+                aria-hidden="true"
+              />
+            )}
+          </a>
           {isAdmin && (
             <button
               type="button"
@@ -148,6 +164,18 @@ export function Navbar({ isAdmin, onOpenAdmin, brandName, logoSrc }: NavbarProps
               {link.label}
             </a>
           ))}
+          <a
+            href="#notices"
+            onClick={(e) => scrollToSection(e, '#notices')}
+            className="py-2.5 px-2 text-sm font-medium text-[#F5F1EA] border-b border-white/5 hover:text-[#E5B352] transition-colors flex items-center justify-between"
+          >
+            <span>Notice Board</span>
+            {noticeCount > 0 && (
+              <span className="font-mono-num text-[11px] font-bold text-[#E5B352]">
+                {noticeCount}
+              </span>
+            )}
+          </a>
           <a
             href="#checklist"
             onClick={(e) => scrollToSection(e, '#checklist')}

@@ -242,6 +242,58 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "Public announcement or latest update published on the Notice Board by admins.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Short headline for the announcement."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 600,
+          "description": "Full details of the notice or latest news."
+        },
+        "tag": {
+          "type": "string",
+          "enum": ["info", "batch", "event", "urgent"],
+          "description": "Category styling tag for the announcement."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "If true, the notice stays pinned at the top of the board."
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 254,
+          "description": "Email of the admin who posted the notice."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "message",
+        "tag",
+        "pinned",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -264,6 +316,10 @@
     "/gallery/{photoId}": {
       "schema": { "$ref": "#/entities/GalleryPhoto" },
       "description": "Publicly viewable and downloadable batch gallery photos managed by admins."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Public Notice Board announcements managed strictly by admins."
     }
   }
 }

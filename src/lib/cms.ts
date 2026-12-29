@@ -44,6 +44,25 @@ export interface GalleryPhoto {
   createdAt?: { seconds: number; nanoseconds: number } | null;
 }
 
+export type NoticeTag = 'info' | 'batch' | 'event' | 'urgent';
+
+export interface NoticeItem {
+  id: string;
+  title: string;
+  message: string;
+  tag: NoticeTag;
+  pinned: boolean;
+  createdBy?: string;
+  createdAt?: { seconds: number; nanoseconds: number } | null;
+}
+
+export function sortNotices(list: NoticeItem[]): NoticeItem[] {
+  return [...list].sort((a, b) => {
+    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+    return (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0);
+  });
+}
+
 export interface EditableFieldMeta {
   key: string;
   label: string;

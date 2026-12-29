@@ -20,8 +20,10 @@ import {
   mergeImages,
   mergeTexts,
   partitionBatches,
+  sortNotices,
   type GalleryPhoto,
   type ManagedBatch,
+  type NoticeItem,
   type UserReview,
 } from './lib/cms';
 import { generateBrochurePdf } from './lib/generateBrochurePdf';
@@ -35,6 +37,7 @@ import {
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
 import { HeroAndVision } from './components/HeroAndVision';
+import { NoticeBoardSection } from './components/NoticeBoardSection';
 import { SocialAndJoin } from './components/SocialAndJoin';
 import { TrainingSection } from './components/TrainingSection';
 import { RulesAndMonkFamily } from './components/RulesAndMonkFamily';
@@ -74,6 +77,9 @@ function LandingApp() {
   const [hasMoreGallery, setHasMoreGallery] = useState(false);
   const lastGalleryDocRef = useRef<QueryDocumentSnapshot<DocumentData> | null>(null);
   const loadingMoreRef = useRef(false);
+
+  const [notices, setNotices] = useState<NoticeItem[]>([]);
+  const [noticesLoading, setNoticesLoading] = useState(true);
 
   const [pageView, setPageView] = useState<'home' | 'gallery'>(() =>
     typeof window !== 'undefined' && window.location.hash === '#/all-gallery' ? 'gallery' : 'home'
@@ -275,12 +281,37 @@ function LandingApp() {
     }, 10);
   }, []);
 
+  const loadNotices = useCallback(async () => {
+    setNoticesLoading(true);
+    try {
+      const snap = await getDocs(query(collection(db, 'notices'), limit(30)));
+      const list: NoticeItem[] = snap.docs.map((d) => {
+        const data = d.data() as Omit<NoticeItem, 'id'>;
+        return {
+          id: d.id,
+          title: data.title || '',
+          message: data.message || '',
+          tag: data.tag || 'info',
+          pinned: Boolean(data.pinned),
+          createdBy: data.createdBy,
+          createdAt: data.createdAt,
+        };
+      });
+      setNotices(sortNotices(list));
+    } catch {
+      setNotices([]);
+    } finally {
+      setNoticesLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     void testConnection();
     void loadSiteContent();
     void loadBatches();
     void loadApprovedReviews();
     void loadGallery();
+    void loadNotices();
 
     const unsub = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
@@ -300,7 +331,7 @@ function LandingApp() {
     });
 
     return () => unsub();
-  }, [checkAdminRole, loadApprovedReviews, loadBatches, loadGallery, loadMyReviews, loadSiteContent]);
+  }, [checkAdminRole, loadApprovedReviews, loadBatches, loadGallery, loadMyReviews, loadNotices, loadSiteContent]);
 
   const { displayed: displayedBatches } = useMemo(() => partitionBatches(batches), [batches]);
 
@@ -396,10 +427,12 @@ function LandingApp() {
             user={user}
             batches={batches}
             usingDefaultBatches={usingDefaultBatches}
+            notices={notices}
             galleryPhotos={galleryPhotos}
             contentTexts={texts}
             contentImages={images}
             onBatchesChanged={handleBatchesChanged}
+            onNoticesChanged={setNotices}
             onGalleryChanged={setGalleryPhotos}
             onContentSaved={handleContentSaved}
             onPublicReviewsChanged={handlePublicReviewsChanged}
@@ -418,6 +451,7 @@ function LandingApp() {
         onOpenAdmin={() => setAdminOpen(true)}
         brandName={texts.brandName || 'Soldier Unplugged'}
         logoSrc={images.logo || '/assets/brochure/logo.png'}
+        noticeCount={notices.length}
       />
 
       {adminAuthNotice && (
@@ -440,6 +474,7 @@ function LandingApp() {
           onDownloadPdf={() => void handleDownloadPdf()}
           pdfGenerating={pdfGenerating}
         />
+        <NoticeBoardSection notices={notices} loading={noticesLoading} />
         <SocialAndJoin onOpenLightbox={setLightboxAsset} texts={texts} images={images} />
         <TrainingSection onOpenLightbox={setLightboxAsset} images={images} />
         <RulesAndMonkFamily onOpenLightbox={setLightboxAsset} texts={texts} images={images} />
@@ -497,10 +532,12 @@ function LandingApp() {
           user={user}
           batches={batches}
           usingDefaultBatches={usingDefaultBatches}
+          notices={notices}
           galleryPhotos={galleryPhotos}
           contentTexts={texts}
           contentImages={images}
           onBatchesChanged={handleBatchesChanged}
+          onNoticesChanged={setNotices}
           onGalleryChanged={setGalleryPhotos}
           onContentSaved={handleContentSaved}
           onPublicReviewsChanged={handlePublicReviewsChanged}
