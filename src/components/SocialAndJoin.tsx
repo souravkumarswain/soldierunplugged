@@ -12,6 +12,7 @@ import {
   Infinity as InfinityIcon,
 } from 'lucide-react';
 import { PILLARS, SOCIAL_LINKS } from '../data/brochure';
+import { isSafeExternalUrl } from '../lib/cms';
 import { SafeImage } from './SafeImage';
 import type { LightboxAsset } from './LightboxModal';
 
@@ -34,6 +35,16 @@ export function SocialAndJoin({ onOpenLightbox, texts, images }: SocialAndJoinPr
   const [activePillar, setActivePillar] = useState(PILLARS[0].id);
   const currentPillar = PILLARS.find((p) => p.id === activePillar) || PILLARS[0];
 
+  const videoUrl = isSafeExternalUrl(texts.socialVideoUrl || '')
+    ? texts.socialVideoUrl
+    : SOCIAL_LINKS.youtubeVideo;
+  const instagramUrl = isSafeExternalUrl(texts.socialInstagramUrl || '')
+    ? texts.socialInstagramUrl
+    : SOCIAL_LINKS.instagram;
+  const youtubeUrl = isSafeExternalUrl(texts.socialYoutubeUrl || '')
+    ? texts.socialYoutubeUrl
+    : SOCIAL_LINKS.youtubeChannel;
+
   return (
     <>
       {/* PAGE 3: GLIMPSE & SOCIAL MEDIA */}
@@ -50,7 +61,7 @@ export function SocialAndJoin({ onOpenLightbox, texts, images }: SocialAndJoinPr
           {/* Video Spotlight Card */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <a
-              href={texts.socialVideoUrl}
+              href={videoUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="lg:col-span-7 relative rounded-lg overflow-hidden border border-white/15 group block aspect-[16/9]"
@@ -77,7 +88,7 @@ export function SocialAndJoin({ onOpenLightbox, texts, images }: SocialAndJoinPr
                 {texts.socialVideoHeadline}
               </h3>
               <a
-                href={texts.socialVideoUrl}
+                href={videoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2.5 px-6 py-3.5 text-sm font-bold uppercase tracking-[0.08em] bg-[#E5B352] text-[#100B0A] rounded hover:bg-[#F0C46C] transition-colors whitespace-nowrap shrink-0"
@@ -98,7 +109,7 @@ export function SocialAndJoin({ onOpenLightbox, texts, images }: SocialAndJoinPr
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4">
               <a
-                href={texts.socialInstagramUrl}
+                href={instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hairline-card rounded-lg px-4 py-3.5 sm:p-7 flex items-start justify-between gap-3 hover:border-[#E5B352]/50 transition-colors group"
@@ -119,7 +130,7 @@ export function SocialAndJoin({ onOpenLightbox, texts, images }: SocialAndJoinPr
               </a>
 
               <a
-                href={texts.socialYoutubeUrl}
+                href={youtubeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hairline-card rounded-lg px-4 py-3.5 sm:p-7 flex items-start justify-between gap-3 hover:border-[#E5B352]/50 transition-colors group"

@@ -46,25 +46,36 @@ export function handleFirestoreError(
   operationType: OperationType,
   path: string | null
 ): never {
-  const errInfo: FirestoreErrorInfo = {
-    error: error instanceof Error ? error.message : String(error),
-    authInfo: {
-      userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
-      emailVerified: auth.currentUser?.emailVerified,
-      isAnonymous: auth.currentUser?.isAnonymous,
-      tenantId: auth.currentUser?.tenantId,
-      providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
-          providerId: provider.providerId,
-          email: provider.email,
-        })) || [],
-    },
+  const message = error instanceof Error ? error.message : String(error);
+  const safeSummary = {
+    error: message,
     operationType,
     path,
+    isSignedIn: Boolean(auth.currentUser),
   };
-  console.error('Firestore Error:', JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
+
+  if (import.meta.env.DEV) {
+    const debugInfo: FirestoreErrorInfo = {
+      ...safeSummary,
+      authInfo: {
+        userId: auth.currentUser?.uid,
+        email: auth.currentUser?.email,
+        emailVerified: auth.currentUser?.emailVerified,
+        isAnonymous: auth.currentUser?.isAnonymous,
+        tenantId: auth.currentUser?.tenantId,
+        providerInfo:
+          auth.currentUser?.providerData?.map((provider) => ({
+            providerId: provider.providerId,
+            email: provider.email,
+          })) || [],
+      },
+    };
+    console.error('Firestore Error:', debugInfo);
+  } else {
+    console.error('Firestore Error:', safeSummary);
+  }
+
+  throw new Error(`Database ${operationType} failed${path ? ` on ${path}` : ''}.`);
 }
 
 export async function testConnection(): Promise<void> {

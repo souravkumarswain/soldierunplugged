@@ -267,29 +267,57 @@ export function partitionBatches(allBatches: ManagedBatch[]): {
   };
 }
 
+export const URL_TEXT_KEYS = [
+  'socialVideoUrl',
+  'socialInstagramUrl',
+  'socialYoutubeUrl',
+  'googleMapsUrl',
+] as const;
+
+const SAFE_LOCAL_ASSET_RE = /^\/assets\/[a-zA-Z0-9._\-\/]+$/;
+
 export function isSafeImageUrl(url: string): boolean {
   const trimmed = url.trim();
-  if (!trimmed) return false;
-  if (trimmed.startsWith('/assets/')) return true;
+  if (!trimmed || trimmed.length > 2048) return false;
+  if (trimmed.startsWith('/assets/')) {
+    return SAFE_LOCAL_ASSET_RE.test(trimmed) && !trimmed.includes('..') && !trimmed.includes('//');
+  }
   try {
     const parsed = new URL(trimmed);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    return parsed.protocol === 'https:';
   } catch {
     return false;
   }
 }
 
 export function isSafeExternalUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed || trimmed.length > 2048) return false;
   try {
-    const parsed = new URL(url.trim());
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:';
   } catch {
     return false;
   }
 }
 
 export function mergeTexts(overrides?: Record<string, string>): Record<string, string> {
-  return { ...DEFAULT_TEXTS, ...(overrides || {}) };
+  const merged = { ...DEFAULT_TEXTS };
+  if (overrides) {
+    Object.entries(overrides).forEach(([k, v]) => {
+      if (typeof v !== 'string') return;
+      const trimmed = v.trim();
+      if (!trimmed) return;
+      if ((URL_TEXT_KEYS as readonly string[]).includes(k)) {
+        if (isSafeExternalUrl(trimmed)) {
+          merged[k] = trimmed;
+        }
+      } else {
+        merged[k] = trimmed;
+      }
+    });
+  }
+  return merged;
 }
 
 export function mergeImages(overrides?: Record<string, string>): Record<string, string> {
@@ -307,7 +335,7 @@ export function mergeImages(overrides?: Record<string, string>): Record<string, 
 export function isSafeGalleryImageUrl(url: string): boolean {
   const trimmed = url.trim();
   if (!trimmed || trimmed.length < 8 || trimmed.length > 500000) return false;
-  if (/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(trimmed)) return true;
+  if (/^data:image\/(jpeg|jpg|png|webp);base64,[a-zA-Z0-9+/=]+$/i.test(trimmed)) return true;
   return isSafeImageUrl(trimmed);
 }
 
@@ -360,6 +388,9 @@ export async function compressImageToDataUrl(file: File): Promise<string> {
 }
 
 export async function downloadImageFile(src: string, title = 'soldier-unplugged-photo'): Promise<void> {
+  const trimmed = src.trim();
+  if (!isSafeGalleryImageUrl(trimmed)) return;
+
   const safeBase =
     title
       .toLowerCase()
@@ -370,9 +401,9 @@ export async function downloadImageFile(src: string, title = 'soldier-unplugged-
   const triggerDownload = (href: string, filename: string, newTab = false) => {
     const a = document.createElement('a');
     a.href = href;
+    a.rel = 'noopener noreferrer';
     if (newTab) {
       a.target = '_blank';
-      a.rel = 'noopener noreferrer';
     } else {
       a.download = filename;
     }

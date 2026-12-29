@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Check, Copy, Download, Expand, MessageCircle } from 'lucide-react';
 import { ENROLLMENT_STEPS, REFUND_POLICY } from '../data/brochure';
-import type { ManagedBatch } from '../lib/cms';
+import { isSafeImageUrl, type ManagedBatch } from '../lib/cms';
 import { SafeImage } from './SafeImage';
 import type { LightboxAsset } from './LightboxModal';
 
@@ -53,8 +53,10 @@ export function EnrollmentAndRefund({
   ];
   const activeContact = liveContacts[contactIdx] || liveContacts[0];
   const displayedBatches = batches.slice(0, 3);
-  const qrSrc = images.paymentQr || '/assets/brochure/payment_qr.png';
-  const logoSrc = images.logo || '/assets/brochure/logo.png';
+  const rawQr = images.paymentQr || '/assets/brochure/payment_qr.png';
+  const qrSrc = isSafeImageUrl(rawQr) ? rawQr : '/assets/brochure/payment_qr.png';
+  const rawLogo = images.logo || '/assets/brochure/logo.png';
+  const logoSrc = isSafeImageUrl(rawLogo) ? rawLogo : '/assets/brochure/logo.png';
 
   const buildMessage = () => {
     const cleanName = candidateName.trim() || '[Candidate Name]';

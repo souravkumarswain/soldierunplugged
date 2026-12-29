@@ -41,10 +41,12 @@ import {
   EDITABLE_IMAGE_FIELDS,
   EDITABLE_TEXT_FIELDS,
   formatIsoDateRange,
+  isSafeExternalUrl,
   isSafeGalleryImageUrl,
   isSafeImageUrl,
   partitionBatches,
   sortNotices,
+  URL_TEXT_KEYS,
   type AdminRecord,
   type GalleryPhoto,
   type ManagedBatch,
@@ -453,6 +455,14 @@ export function AdminPanel({
   // Content & Images save
   const handleSaveContent = async () => {
     setError('');
+    for (const key of URL_TEXT_KEYS) {
+      const val = (draftTexts[key] || '').trim();
+      if (val && !isSafeExternalUrl(val)) {
+        const meta = EDITABLE_TEXT_FIELDS.find((f) => f.key === key);
+        setError(`Invalid link for "${meta?.label || key}". Please use a valid https:// URL.`);
+        return;
+      }
+    }
     for (const field of EDITABLE_IMAGE_FIELDS) {
       const val = (draftImages[field.key] || '').trim();
       if (val && !isSafeImageUrl(val)) {

@@ -136,9 +136,13 @@ service cloud.firestore {
         && data.imageUrl.size() >= 8
         && data.imageUrl.size() <= 500000
         && (
-          data.imageUrl.matches('^https://.*')
-          || data.imageUrl.matches('^http://.*')
-          || data.imageUrl.matches('^/assets/.*')
+          (data.imageUrl.size() <= 2048 && data.imageUrl.matches('^https://.*'))
+          || (
+            data.imageUrl.size() <= 2048
+            && data.imageUrl.matches('^/assets/[a-zA-Z0-9._\\-/]+$')
+            && !data.imageUrl.matches('.*\\.\\..*')
+            && !data.imageUrl.matches('.*//.*')
+          )
           || data.imageUrl.matches('^data:image/(jpeg|jpg|png|webp);base64,.*')
         )
         && data.caption is string && data.caption.size() >= 2 && data.caption.size() <= 120
@@ -174,6 +178,7 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create: if isAdmin()
         && isValidEmail(adminEmail)
+        && adminEmail == adminEmail.lower()
         && isValidAdminUser(incoming())
         && incoming().email == adminEmail
         && incoming().addedBy == callerEmail()

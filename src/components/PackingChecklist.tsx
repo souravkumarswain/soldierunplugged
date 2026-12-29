@@ -18,7 +18,11 @@ export function PackingChecklist() {
   const [checkedIds, setCheckedIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? (JSON.parse(saved) as string[]) : [];
+      if (!saved) return [];
+      const parsed: unknown = JSON.parse(saved);
+      if (!Array.isArray(parsed)) return [];
+      const validIds = new Set(PACKING_ITEMS.map((item) => item.id));
+      return parsed.filter((id): id is string => typeof id === 'string' && validIds.has(id));
     } catch {
       return [];
     }
