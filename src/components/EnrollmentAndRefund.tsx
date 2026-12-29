@@ -35,7 +35,6 @@ export function EnrollmentAndRefund({
   const [candidateName, setCandidateName] = useState('');
   const [candidatePhone, setCandidatePhone] = useState('');
   const [contactIdx, setContactIdx] = useState(0);
-  const [inquiryType, setInquiryType] = useState<'seat' | 'paid'>('seat');
   const [formError, setFormError] = useState('');
   const [copiedMsg, setCopiedMsg] = useState(false);
 
@@ -60,10 +59,7 @@ export function EnrollmentAndRefund({
   const buildMessage = () => {
     const cleanName = candidateName.trim() || '[Candidate Name]';
     const cleanPhone = candidatePhone.trim() || '[WhatsApp Number]';
-    if (inquiryType === 'paid') {
-      return `Jai Hind Sir! I have paid the Rs. 2,000 registration fee for ${selectedBatch.label} (${selectedBatch.dates}).\nName: ${cleanName}\nWhatsApp: ${cleanPhone}\nSharing payment screenshot next.`;
-    }
-    return `Jai Hind Sir! I would like to check seat availability before registering for ${selectedBatch.label} (${selectedBatch.dates}).\nName: ${cleanName}\nWhatsApp: ${cleanPhone}`;
+    return `Jai Hind Sir! I am genuinely interested in enrolling for ${selectedBatch.label} (${selectedBatch.dates}).\nName: ${cleanName}\nWhatsApp: ${cleanPhone}\nKindly check seat availability and reach out to me personally for the next steps.`;
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -217,40 +213,14 @@ export function EnrollmentAndRefund({
 
           {/* Interactive WhatsApp Seat-Check & Registration Message Builder */}
           <div className="mt-12 hairline-brass rounded-lg p-6 sm:p-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-              <div>
-                <h3 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-[#F5F1EA]">
-                  WhatsApp Seat Check &amp; Registration
-                </h3>
-                <p className="text-sm text-[#C9BFB4] mt-1">
-                  Kindly check seat availability prior to registration. Pre-fill your message and
-                  open WhatsApp directly.
-                </p>
-              </div>
-              <div className="flex items-center gap-1 p-1 bg-[#100B0A] border border-white/10 rounded-lg w-fit">
-                <button
-                  type="button"
-                  onClick={() => setInquiryType('seat')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded transition-colors cursor-pointer whitespace-nowrap ${
-                    inquiryType === 'seat'
-                      ? 'bg-[#E5B352] text-[#100B0A]'
-                      : 'text-[#C9BFB4] hover:text-[#F5F1EA]'
-                  }`}
-                >
-                  Check Seat First
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setInquiryType('paid')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded transition-colors cursor-pointer whitespace-nowrap ${
-                    inquiryType === 'paid'
-                      ? 'bg-[#E5B352] text-[#100B0A]'
-                      : 'text-[#C9BFB4] hover:text-[#F5F1EA]'
-                  }`}
-                >
-                  Paid Rs. 2,000
-                </button>
-              </div>
+            <div className="mb-6">
+              <h3 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-[#F5F1EA]">
+                WhatsApp Seat Check &amp; Registration
+              </h3>
+              <p className="text-sm text-[#C9BFB4] mt-1">
+                Kindly check seat availability prior to registration. Share your details via
+                WhatsApp and our team will reach out to you personally.
+              </p>
             </div>
 
             <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -350,7 +320,7 @@ export function EnrollmentAndRefund({
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-bold uppercase tracking-[0.08em] bg-[#E5B352] text-[#100B0A] rounded hover:bg-[#F0C46C] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  Open WhatsApp ({activeContact.display})
+                  Enroll Now
                 </button>
                 <button
                   type="button"
