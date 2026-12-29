@@ -123,6 +123,32 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidGalleryPhoto(data) {
+      return data.keys().hasAll([
+          'imageUrl', 'caption', 'message', 'batchLabel',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'imageUrl', 'caption', 'message', 'batchLabel',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.imageUrl is string
+        && data.imageUrl.size() >= 8
+        && data.imageUrl.size() <= 500000
+        && (
+          data.imageUrl.matches('^https://.*')
+          || data.imageUrl.matches('^http://.*')
+          || data.imageUrl.matches('^/assets/.*')
+          || data.imageUrl.matches('^data:image/(jpeg|jpg|png|webp);base64,.*')
+        )
+        && data.caption is string && data.caption.size() >= 2 && data.caption.size() <= 120
+        && data.message is string && data.message.size() <= 600
+        && data.batchLabel is string && data.batchLabel.size() <= 40
+        && isValidEmail(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // /admins/{adminEmail} — role allowlist keyed by lowercase email
     match /admins/{adminEmail} {
       // Users may check only their own admin record; admins may read any record
@@ -219,6 +245,28 @@ service cloud.firestore {
       allow delete: if isValidId(reviewId) && (
         isAdmin() || (isVerified() && existing().authorUid == request.auth.uid)
       );
+    }
+
+    // /gallery/{photoId} — public batch gallery photos uploaded/managed by admins
+    match /gallery/{photoId} {
+      allow get: if isValidId(photoId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(photoId)
+        && isValidGalleryPhoto(incoming())
+        && incoming().createdBy == callerEmail()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(photoId)
+        && isValidGalleryPhoto(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'imageUrl', 'caption', 'message', 'batchLabel', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(photoId);
     }
   }
 }

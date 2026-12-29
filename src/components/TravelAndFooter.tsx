@@ -160,8 +160,101 @@ export function TravelAndFooter({
               How To Navigate — Tap Any Stop
             </p>
 
-            <div className="overflow-x-auto pb-2">
-              <div className="flex items-center min-w-[600px] sm:min-w-0 justify-between relative py-2">
+            {/* Mobile: compact 2-row numbered route (no horizontal scroll) */}
+            <div className="sm:hidden space-y-4">
+              {/* Row 1: Transit hubs (1-4) */}
+              <div className="relative grid grid-cols-4 gap-1">
+                <div
+                  className="absolute left-[12.5%] right-[12.5%] top-[15px] h-[2px] bg-[#E5B352]/30"
+                  aria-hidden="true"
+                />
+                {ROUTE_STOPS.slice(0, 4).map((stop, idx) => {
+                  const isActive = stop.id === activeStopId;
+                  return (
+                    <button
+                      key={stop.id}
+                      type="button"
+                      onClick={() => setActiveStopId(stop.id)}
+                      className="relative z-10 flex flex-col items-center gap-1.5 cursor-pointer py-0.5"
+                    >
+                      <span
+                        className={`w-7 h-7 rounded-full flex items-center justify-center border-2 text-[11px] font-mono-num font-bold transition-transform duration-150 ${
+                          isActive
+                            ? 'bg-[#E5B352] border-[#F5F1EA] text-[#100B0A] scale-110'
+                            : 'bg-[#181210] border-[#E5B352] text-[#E5B352]'
+                        }`}
+                      >
+                        {idx + 1}
+                      </span>
+                      <span
+                        className={`text-[11px] leading-tight text-center ${
+                          isActive ? 'text-[#E5B352] font-semibold' : 'text-[#C9BFB4]'
+                        }`}
+                      >
+                        {stop.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Subtle step connector between Row 1 and Row 2 */}
+              <div className="flex items-center gap-2 px-2" aria-hidden="true">
+                <span className="h-[1px] flex-1 bg-white/10" />
+                <span className="text-[10px] font-mono-num uppercase tracking-wider text-[#9A8D81]">
+                  Then uphill ↓
+                </span>
+                <span className="h-[1px] flex-1 bg-white/10" />
+              </div>
+
+              {/* Row 2: Final approach to campus (5-7) */}
+              <div className="relative grid grid-cols-3 gap-2">
+                <div
+                  className="absolute left-[16.66%] right-[16.66%] top-[15px] h-[2px] bg-[#E5B352]/30"
+                  aria-hidden="true"
+                />
+                {ROUTE_STOPS.slice(4).map((stop, idx) => {
+                  const isActive = stop.id === activeStopId;
+                  return (
+                    <button
+                      key={stop.id}
+                      type="button"
+                      onClick={() => setActiveStopId(stop.id)}
+                      className="relative z-10 flex flex-col items-center gap-1.5 cursor-pointer py-0.5"
+                    >
+                      <span
+                        className={`w-7 h-7 rounded-full flex items-center justify-center border-2 text-[11px] font-mono-num font-bold transition-transform duration-150 ${
+                          stop.isDestination
+                            ? isActive
+                              ? 'bg-[#821D2A] border-[#E5B352] text-[#F5F1EA] scale-110'
+                              : 'bg-[#821D2A] border-[#F5F1EA] text-[#F5F1EA]'
+                            : isActive
+                              ? 'bg-[#E5B352] border-[#F5F1EA] text-[#100B0A] scale-110'
+                              : 'bg-[#181210] border-[#E5B352] text-[#E5B352]'
+                        }`}
+                      >
+                        {stop.isDestination ? (
+                          <MapPin className="w-3.5 h-3.5 text-[#F5F1EA]" />
+                        ) : (
+                          idx + 5
+                        )}
+                      </span>
+                      <span
+                        className={`text-xs leading-tight text-center ${
+                          isActive ? 'text-[#E5B352] font-semibold' : 'text-[#C9BFB4]'
+                        }`}
+                      >
+                        {stop.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Tablet/Desktop: single-row horizontal route trail */}
+            <div className="hidden sm:block pb-2">
+              <div className="flex items-center justify-between relative py-2">
                 <div
                   className="absolute left-6 right-6 top-[22px] h-[2px] bg-[#E5B352]/30"
                   aria-hidden="true"

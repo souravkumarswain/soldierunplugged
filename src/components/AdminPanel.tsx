@@ -27,19 +27,23 @@ import {
   Star,
   Trash2,
   Type,
+  Upload,
   UserPlus,
   X,
 } from 'lucide-react';
 import {
+  compressImageToDataUrl,
   DEFAULT_IMAGES,
   DEFAULT_MANAGED_BATCHES,
   DEFAULT_TEXTS,
   EDITABLE_IMAGE_FIELDS,
   EDITABLE_TEXT_FIELDS,
   formatIsoDateRange,
+  isSafeGalleryImageUrl,
   isSafeImageUrl,
   partitionBatches,
   type AdminRecord,
+  type GalleryPhoto,
   type ManagedBatch,
   type UserReview,
 } from '../lib/cms';
@@ -52,7 +56,7 @@ import {
   signOutUser,
 } from '../lib/firebase';
 
-type AdminTab = 'batches' | 'reviews' | 'content' | 'admins';
+type AdminTab = 'batches' | 'gallery' | 'reviews' | 'content' | 'admins';
 
 interface AdminPanelProps {
   open: boolean;
@@ -60,9 +64,11 @@ interface AdminPanelProps {
   user: User;
   batches: ManagedBatch[];
   usingDefaultBatches: boolean;
+  galleryPhotos: GalleryPhoto[];
   contentTexts: Record<string, string>;
   contentImages: Record<string, string>;
   onBatchesChanged: (next: ManagedBatch[]) => void;
+  onGalleryChanged: (next: GalleryPhoto[]) => void;
   onContentSaved: (texts: Record<string, string>, images: Record<string, string>) => void;
   onPublicReviewsChanged: () => void;
   onDownloadPdf: () => void;
@@ -75,9 +81,11 @@ export function AdminPanel({
   user,
   batches,
   usingDefaultBatches,
+  galleryPhotos,
   contentTexts,
   contentImages,
   onBatchesChanged,
+  onGalleryChanged,
   onContentSaved,
   onPublicReviewsChanged,
   onDownloadPdf,
@@ -95,6 +103,14 @@ export function AdminPanel({
   const [datesDisplay, setDatesDisplay] = useState('');
   const [duration, setDuration] = useState('21 Days Residential');
   const [editingBatchId, setEditingBatchId] = useState<string | null>(null);
+
+  // Gallery form state
+  const [galleryImageUrl, setGalleryImageUrl] = useState('');
+  const [galleryCaption, setGalleryCaption] = useState('');
+  const [galleryBatchLabel, setGalleryBatchLabel] = useState('');
+  const [galleryMessage, setGalleryMessage] = useState('');
+  const [editingPhotoId, setEditingPhotoId] = useState<string | null>(null);
+  const [compressingPhoto, setCompressingPhoto] = useState(false);
 
   // Reviews moderation state
   const [allReviews, setAllReviews] = useState<UserReview[]>([]);
@@ -479,6 +495,114 @@ export function AdminPanel({
     }
   };
 
+  // Gallery handlers
+  const resetGalleryForm = () => {
+    setGalleryImageUrl('');
+    setGalleryCaption('');
+    setGalleryBatchLabel('');
+    setGalleryMessage('');
+    setEditingPhotoId(null);
+  };
+
+  const handleGalleryFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setError('');
+    setCompressingPhoto(true);
+    try {
+      const compressed = await compressImageToDataUrl(file);
+      setGalleryImageUrl(compressed);
+      showSuccess('Photo ready! Add a caption and click Publish Photo.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not process image file.');
+    } finally {
+      setCompressingPhoto(false);
+    }
+  };
+
+  const handleSaveGalleryPhoto = async (e: FormEvent) => {
+    e.preventDefault();
+    setError('');
+    const imgVal = galleryImageUrl.trim();
+    const capVal = galleryCaption.trim().slice(0, 120);
+    const batchVal = galleryBatchLabel.trim().slice(0, 40);
+    const msgVal = galleryMessage.trim().slice(0, 600);
+
+    if (!isSafeGalleryImageUrl(imgVal)) {
+      setError('Please upload a photo from your device or paste a valid HTTPS image URL.');
+      return;
+    }
+    if (capVal.length < 2) {
+      setError('Please enter a caption (at least 2 characters).');
+      return;
+    }
+
+    setBusy(true);
+    try {
+      if (editingPhotoId) {
+        await updateDoc(doc(db, 'gallery', editingPhotoId), {
+          imageUrl: imgVal,
+          caption: capVal,
+          batchLabel: batchVal,
+          message: msgVal,
+          updatedAt: serverTimestamp(),
+        });
+        onGalleryChanged(
+          galleryPhotos.map((p) =>
+            p.id === editingPhotoId
+              ? { ...p, imageUrl: imgVal, caption: capVal, batchLabel: batchVal, message: msgVal }
+              : p
+          )
+        );
+        showSuccess('Gallery photo updated.');
+      } else {
+        const id = makeSafeId('gal');
+        await setDoc(doc(db, 'gallery', id), {
+          imageUrl: imgVal,
+          caption: capVal,
+          batchLabel: batchVal,
+          message: msgVal,
+          createdBy: callerEmail,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        const newPhoto: GalleryPhoto = {
+          id,
+          imageUrl: imgVal,
+          caption: capVal,
+          batchLabel: batchVal,
+          message: msgVal,
+          createdBy: callerEmail,
+          createdAt: { seconds: Math.floor(Date.now() / 1000), nanoseconds: 0 },
+        };
+        onGalleryChanged([newPhoto, ...galleryPhotos]);
+        showSuccess('Photo published to Batch Gallery!');
+      }
+      resetGalleryForm();
+    } catch (err) {
+      setError('Could not save gallery photo. Please try a smaller image.');
+      handleFirestoreError(err, OperationType.WRITE, 'gallery');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDeleteGalleryPhoto = async (photo: GalleryPhoto) => {
+    setBusy(true);
+    try {
+      await deleteDoc(doc(db, 'gallery', photo.id));
+      onGalleryChanged(galleryPhotos.filter((p) => p.id !== photo.id));
+      if (editingPhotoId === photo.id) resetGalleryForm();
+      showSuccess('Photo removed from gallery.');
+    } catch (err) {
+      setError('Could not delete gallery photo.');
+      handleFirestoreError(err, OperationType.DELETE, `gallery/${photo.id}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const pendingReviewsCount = allReviews.filter((r) => r.status === 'pending').length;
   const filteredReviews = allReviews.filter((r) => r.status === reviewFilter);
 
@@ -609,6 +733,10 @@ export function AdminPanel({
           {(
             [
               { id: 'batches', label: 'Batches & Queue' },
+              {
+                id: 'gallery',
+                label: galleryPhotos.length > 0 ? `Gallery (${galleryPhotos.length})` : 'Gallery',
+              },
               {
                 id: 'reviews',
                 label: reviewsLoaded && pendingReviewsCount > 0 ? `Reviews (${pendingReviewsCount})` : 'Reviews',
@@ -810,7 +938,219 @@ export function AdminPanel({
             </div>
           )}
 
-          {/* TAB 2: REVIEWS MODERATION */}
+          {/* TAB 2: BATCH GALLERY */}
+          {tab === 'gallery' && (
+            <div className="space-y-6">
+              <form
+                onSubmit={handleSaveGalleryPhoto}
+                className="hairline-card rounded-lg p-4 sm:p-5 space-y-4"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-display text-lg uppercase tracking-wide text-[#E5B352] flex items-center gap-2">
+                    <ImageIcon className="w-4 h-4" />
+                    {editingPhotoId ? 'Edit Gallery Photo' : 'Upload Batch Photo'}
+                  </h3>
+                  {editingPhotoId && (
+                    <button
+                      type="button"
+                      onClick={resetGalleryForm}
+                      className="text-xs text-[#9A8D81] hover:text-[#F5F1EA] cursor-pointer"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
+                </div>
+
+                {/* Upload from device OR paste URL */}
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                  <div className="md:col-span-4 space-y-2">
+                    <label className="w-full h-36 rounded-lg border border-dashed border-[#E5B352]/50 bg-[#100B0A] hover:bg-[#1A1311] transition-colors flex flex-col items-center justify-center gap-2 cursor-pointer overflow-hidden relative">
+                      {galleryImageUrl && isSafeGalleryImageUrl(galleryImageUrl) ? (
+                        <img
+                          src={galleryImageUrl}
+                          alt="Selected preview"
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <>
+                          <Upload className="w-5 h-5 text-[#E5B352]" />
+                          <span className="text-xs font-medium text-[#C9BFB4]">
+                            {compressingPhoto ? 'Processing photo...' : 'Tap to Upload Photo'}
+                          </span>
+                          <span className="text-[11px] text-[#786D63]">JPG, PNG or WebP</span>
+                        </>
+                      )}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => void handleGalleryFileChange(e)}
+                        className="sr-only"
+                        disabled={compressingPhoto || busy}
+                      />
+                    </label>
+                    {galleryImageUrl && (
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-emerald-400">Image selected</span>
+                        <button
+                          type="button"
+                          onClick={() => setGalleryImageUrl('')}
+                          className="text-[#9A8D81] hover:text-[#F87171] cursor-pointer"
+                        >
+                          Clear
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="md:col-span-8 space-y-3">
+                    <div>
+                      <label className="block text-[11px] uppercase tracking-wider text-[#C9BFB4] mb-1">
+                        Or Paste Image URL (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={galleryImageUrl.startsWith('data:image/') ? '' : galleryImageUrl}
+                        onChange={(e) => setGalleryImageUrl(e.target.value)}
+                        placeholder={
+                          galleryImageUrl.startsWith('data:image/')
+                            ? 'Uploaded photo ready (paste URL to replace)'
+                            : 'https://... or /assets/brochure/...'
+                        }
+                        className="w-full px-3 py-2 text-xs font-mono-num rounded bg-[#100B0A] border border-white/15 text-[#F5F1EA] focus:border-[#E5B352] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="sm:col-span-2">
+                        <label className="block text-[11px] uppercase tracking-wider text-[#C9BFB4] mb-1">
+                          Photo Caption *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          maxLength={120}
+                          value={galleryCaption}
+                          onChange={(e) => setGalleryCaption(e.target.value)}
+                          placeholder="e.g. Morning PT at Laghech Ghat"
+                          className="w-full px-3 py-2 text-sm rounded bg-[#100B0A] border border-white/15 text-[#F5F1EA] focus:border-[#E5B352] focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] uppercase tracking-wider text-[#C9BFB4] mb-1">
+                          Batch Label
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={40}
+                          value={galleryBatchLabel}
+                          onChange={(e) => setGalleryBatchLabel(e.target.value)}
+                          placeholder="e.g. Batch 44"
+                          className="w-full px-3 py-2 text-sm rounded bg-[#100B0A] border border-white/15 text-[#F5F1EA] focus:border-[#E5B352] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-[11px] uppercase tracking-wider text-[#C9BFB4]">
+                          Words / Message Below Photo
+                        </label>
+                        <span className="text-[11px] font-mono-num text-[#786D63]">
+                          {galleryMessage.length}/600
+                        </span>
+                      </div>
+                      <textarea
+                        rows={2}
+                        maxLength={600}
+                        value={galleryMessage}
+                        onChange={(e) => setGalleryMessage(e.target.value)}
+                        placeholder="Write a story, memory, or message to show below this picture..."
+                        className="w-full px-3 py-2 text-sm rounded bg-[#100B0A] border border-white/15 text-[#F5F1EA] focus:border-[#E5B352] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="flex justify-end">
+                      <button
+                        type="submit"
+                        disabled={busy || compressingPhoto}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold uppercase tracking-wider bg-[#E5B352] text-[#100B0A] rounded hover:bg-[#F0C46C] disabled:opacity-50 cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4" />
+                        {editingPhotoId ? 'Update Photo' : 'Publish Photo'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </form>
+
+              <div className="space-y-3">
+                <h3 className="text-xs uppercase tracking-[0.14em] text-[#E5B352] font-semibold">
+                  Published Gallery Photos ({galleryPhotos.length})
+                </h3>
+                {galleryPhotos.length === 0 ? (
+                  <p className="text-sm text-[#9A8D81]">
+                    No gallery photos uploaded yet. Upload your first batch picture above!
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {galleryPhotos.map((photo) => (
+                      <div
+                        key={photo.id}
+                        className="hairline-card rounded-lg p-3 flex items-start gap-3"
+                      >
+                        <img
+                          src={photo.imageUrl}
+                          alt={photo.caption}
+                          referrerPolicy="no-referrer"
+                          className="w-20 h-20 rounded object-cover bg-[#100B0A] shrink-0 border border-white/10"
+                        />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          {photo.batchLabel && (
+                            <div className="text-[11px] font-mono-num uppercase text-[#E5B352] font-semibold">
+                              {photo.batchLabel}
+                            </div>
+                          )}
+                          <div className="text-sm font-semibold text-[#F5F1EA] truncate">
+                            {photo.caption}
+                          </div>
+                          {photo.message && (
+                            <p className="text-xs text-[#C9BFB4] line-clamp-2">{photo.message}</p>
+                          )}
+                          <div className="flex items-center gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingPhotoId(photo.id);
+                                setGalleryImageUrl(photo.imageUrl);
+                                setGalleryCaption(photo.caption);
+                                setGalleryBatchLabel(photo.batchLabel);
+                                setGalleryMessage(photo.message);
+                              }}
+                              className="px-2.5 py-1 text-[11px] font-semibold rounded bg-[#211916] border border-white/15 text-[#F5F1EA] hover:border-[#E5B352] cursor-pointer"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteGalleryPhoto(photo)}
+                              disabled={busy}
+                              className="p-1 rounded bg-[#211916] border border-white/15 text-[#9A8D81] hover:text-[#F87171] cursor-pointer"
+                              aria-label={`Delete photo ${photo.caption}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: REVIEWS MODERATION */}
           {tab === 'reviews' && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">

@@ -5,6 +5,7 @@ const NAV_LINKS = [
   { href: '#vision', label: 'Vision' },
   { href: '#training', label: 'Training' },
   { href: '#rules', label: 'Rules' },
+  { href: '#gallery', label: 'Gallery' },
   { href: '#reviews', label: 'Reviews' },
   { href: '#travel', label: 'Travel' },
 ];
@@ -72,10 +73,10 @@ export function Navbar({ isAdmin, onOpenAdmin, brandName, logoSrc }: NavbarProps
           </span>
         </a>
 
-        {/* Zone 2: 5 concise single-line nav links */}
+        {/* Zone 2: concise single-line nav links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-[#C9BFB4]"
+          className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium text-[#C9BFB4]"
         >
           {NAV_LINKS.map((link) => (
             <a

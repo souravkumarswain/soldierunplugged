@@ -189,6 +189,59 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "GalleryPhoto": {
+      "title": "GalleryPhoto",
+      "description": "Batch photograph uploaded by admins with a caption, optional batch label, and message displayed below the photo.",
+      "type": "object",
+      "properties": {
+        "imageUrl": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 500000,
+          "description": "Compressed data URL (base64 JPEG/PNG/WebP), relative /assets/ path, or HTTPS image URL."
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Short bold caption displayed directly under the photo."
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Optional words, memory, or story displayed below the caption."
+        },
+        "batchLabel": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional batch tag such as Batch 44."
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 254,
+          "description": "Email of the admin who uploaded the photo."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "imageUrl",
+        "caption",
+        "message",
+        "batchLabel",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -207,6 +260,10 @@
     "/reviews/{reviewId}": {
       "schema": { "$ref": "#/entities/Review" },
       "description": "Submitted participant reviews; only approved reviews are publicly readable."
+    },
+    "/gallery/{photoId}": {
+      "schema": { "$ref": "#/entities/GalleryPhoto" },
+      "description": "Publicly viewable and downloadable batch gallery photos managed by admins."
     }
   }
 }

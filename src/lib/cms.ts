@@ -34,6 +34,16 @@ export interface AdminRecord {
   isPrimary?: boolean;
 }
 
+export interface GalleryPhoto {
+  id: string;
+  imageUrl: string;
+  caption: string;
+  message: string;
+  batchLabel: string;
+  createdBy?: string;
+  createdAt?: { seconds: number; nanoseconds: number } | null;
+}
+
 export interface EditableFieldMeta {
   key: string;
   label: string;
@@ -273,6 +283,118 @@ export function mergeImages(overrides?: Record<string, string>): Record<string, 
     });
   }
   return merged;
+}
+
+export function isSafeGalleryImageUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed || trimmed.length < 8 || trimmed.length > 500000) return false;
+  if (/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(trimmed)) return true;
+  return isSafeImageUrl(trimmed);
+}
+
+export async function compressImageToDataUrl(file: File): Promise<string> {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('Please select a valid image file (JPG, PNG, or WebP).');
+  }
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Could not read the selected image.'));
+      el.src = objectUrl;
+    });
+
+    const attempts = [
+      { maxDim: 1200, quality: 0.8 },
+      { maxDim: 1000, quality: 0.72 },
+      { maxDim: 820, quality: 0.65 },
+      { maxDim: 680, quality: 0.58 },
+    ];
+
+    for (const { maxDim, quality } of attempts) {
+      const natW = img.naturalWidth || 1;
+      const natH = img.naturalHeight || 1;
+      const ratio = Math.min(1, maxDim / Math.max(natW, natH));
+      const w = Math.max(1, Math.round(natW * ratio));
+      const h = Math.max(1, Math.round(natH * ratio));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Image compression is not supported in this browser.');
+      ctx.fillStyle = '#100B0A';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', quality);
+      if (dataUrl.length <= 440000) {
+        return dataUrl;
+      }
+    }
+
+    throw new Error('This image is too large. Please pick a smaller photo or paste an HTTPS link.');
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+export async function downloadImageFile(src: string, title = 'soldier-unplugged-photo'): Promise<void> {
+  const safeBase =
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 60) || 'soldier-unplugged-photo';
+
+  const triggerDownload = (href: string, filename: string, newTab = false) => {
+    const a = document.createElement('a');
+    a.href = href;
+    if (newTab) {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    } else {
+      a.download = filename;
+    }
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
+  if (src.startsWith('data:image/')) {
+    const ext = src.startsWith('data:image/png')
+      ? 'png'
+      : src.startsWith('data:image/webp')
+        ? 'webp'
+        : 'jpg';
+    triggerDownload(src, `${safeBase}.${ext}`);
+    return;
+  }
+
+  if (src.startsWith('/assets/')) {
+    const extMatch = src.match(/\.(png|jpe?g|webp)(\?|$)/i);
+    const ext = extMatch ? extMatch[1].toLowerCase() : 'jpg';
+    triggerDownload(src, `${safeBase}.${ext}`);
+    return;
+  }
+
+  // External URL: attempt blob download for seamless save; fall back to opening image tab if CORS blocks fetch
+  try {
+    const res = await fetch(src, { mode: 'cors' });
+    if (!res.ok) throw new Error('Fetch failed');
+    const blob = await res.blob();
+    const ext = blob.type.includes('png')
+      ? 'png'
+      : blob.type.includes('webp')
+        ? 'webp'
+        : 'jpg';
+    const blobUrl = URL.createObjectURL(blob);
+    triggerDownload(blobUrl, `${safeBase}.${ext}`);
+    window.setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
+  } catch {
+    triggerDownload(src, `${safeBase}.jpg`, true);
+  }
 }
 
 export function formatIsoDateRange(startIso: string, endIso: string): string {

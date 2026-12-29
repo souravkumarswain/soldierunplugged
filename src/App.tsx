@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   collection,
@@ -6,8 +6,12 @@ import {
   getDoc,
   getDocs,
   limit,
+  orderBy,
   query,
+  startAfter,
   where,
+  type DocumentData,
+  type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 import {
   DEFAULT_IMAGES,
@@ -16,6 +20,7 @@ import {
   mergeImages,
   mergeTexts,
   partitionBatches,
+  type GalleryPhoto,
   type ManagedBatch,
   type UserReview,
 } from './lib/cms';
@@ -33,6 +38,8 @@ import { HeroAndVision } from './components/HeroAndVision';
 import { SocialAndJoin } from './components/SocialAndJoin';
 import { TrainingSection } from './components/TrainingSection';
 import { RulesAndMonkFamily } from './components/RulesAndMonkFamily';
+import { GallerySection } from './components/GallerySection';
+import { GalleryPage } from './components/GalleryPage';
 import { ReviewsSection } from './components/ReviewsSection';
 import { PackingChecklist } from './components/PackingChecklist';
 import { EnrollmentAndRefund } from './components/EnrollmentAndRefund';
@@ -60,6 +67,17 @@ function LandingApp() {
   const [approvedReviews, setApprovedReviews] = useState<UserReview[]>([]);
   const [myReviews, setMyReviews] = useState<UserReview[]>([]);
   const [reviewsLoading, setReviewsLoading] = useState(true);
+
+  const [galleryPhotos, setGalleryPhotos] = useState<GalleryPhoto[]>([]);
+  const [galleryLoading, setGalleryLoading] = useState(true);
+  const [galleryLoadingMore, setGalleryLoadingMore] = useState(false);
+  const [hasMoreGallery, setHasMoreGallery] = useState(false);
+  const lastGalleryDocRef = useRef<QueryDocumentSnapshot<DocumentData> | null>(null);
+  const loadingMoreRef = useRef(false);
+
+  const [pageView, setPageView] = useState<'home' | 'gallery'>(() =>
+    typeof window !== 'undefined' && window.location.hash === '#/all-gallery' ? 'gallery' : 'home'
+  );
 
   const [selectedBatchId, setSelectedBatchId] = useState<string>(DEFAULT_MANAGED_BATCHES[0].id);
   const [lightboxAsset, setLightboxAsset] = useState<LightboxAsset | null>(null);
@@ -160,11 +178,109 @@ function LandingApp() {
     }
   }, []);
 
+  const mapGalleryDocs = (docs: QueryDocumentSnapshot<DocumentData>[]): GalleryPhoto[] =>
+    docs.map((d) => {
+      const data = d.data() as Omit<GalleryPhoto, 'id'>;
+      return {
+        id: d.id,
+        imageUrl: data.imageUrl || '',
+        caption: data.caption || '',
+        message: data.message || '',
+        batchLabel: data.batchLabel || '',
+        createdBy: data.createdBy,
+        createdAt: data.createdAt,
+      };
+    });
+
+  // Main page only fetches the newest 6 photos (+1 sentinel doc to know if Show More is needed)
+  const loadGallery = useCallback(async () => {
+    setGalleryLoading(true);
+    try {
+      const snap = await getDocs(
+        query(collection(db, 'gallery'), orderBy('createdAt', 'desc'), limit(7))
+      );
+      const hasMore = snap.docs.length > 6;
+      const visibleDocs = hasMore ? snap.docs.slice(0, 6) : snap.docs;
+      lastGalleryDocRef.current =
+        visibleDocs.length > 0 ? visibleDocs[visibleDocs.length - 1] : null;
+      setHasMoreGallery(hasMore);
+      setGalleryPhotos(mapGalleryDocs(visibleDocs));
+    } catch {
+      setGalleryPhotos([]);
+      setHasMoreGallery(false);
+      lastGalleryDocRef.current = null;
+    } finally {
+      setGalleryLoading(false);
+    }
+  }, []);
+
+  // Lazy-loads the next batch of 12 photos via Firestore cursor
+  const loadMoreGallery = useCallback(async () => {
+    if (loadingMoreRef.current || !lastGalleryDocRef.current || !hasMoreGallery) return;
+    loadingMoreRef.current = true;
+    setGalleryLoadingMore(true);
+    try {
+      const snap = await getDocs(
+        query(
+          collection(db, 'gallery'),
+          orderBy('createdAt', 'desc'),
+          startAfter(lastGalleryDocRef.current),
+          limit(12)
+        )
+      );
+      if (snap.empty) {
+        setHasMoreGallery(false);
+        return;
+      }
+      const nextItems = mapGalleryDocs(snap.docs);
+      lastGalleryDocRef.current = snap.docs[snap.docs.length - 1];
+      setHasMoreGallery(snap.docs.length === 12);
+      setGalleryPhotos((prev) => {
+        const seen = new Set(prev.map((p) => p.id));
+        const unique = nextItems.filter((p) => !seen.has(p.id));
+        return [...prev, ...unique];
+      });
+    } catch {
+      setHasMoreGallery(false);
+    } finally {
+      loadingMoreRef.current = false;
+      setGalleryLoadingMore(false);
+    }
+  }, [hasMoreGallery]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setPageView(window.location.hash === '#/all-gallery' ? 'gallery' : 'home');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (pageView === 'gallery' && !galleryLoading && hasMoreGallery && galleryPhotos.length <= 6) {
+      void loadMoreGallery();
+    }
+  }, [galleryLoading, galleryPhotos.length, hasMoreGallery, loadMoreGallery, pageView]);
+
+  const openAllGallery = useCallback(() => {
+    setPageView('gallery');
+    window.history.pushState({ view: 'gallery' }, '', '#/all-gallery');
+  }, []);
+
+  const backToHome = useCallback(() => {
+    setPageView('home');
+    window.history.pushState({ view: 'home' }, '', window.location.pathname + window.location.search);
+    window.setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }, 10);
+  }, []);
+
   useEffect(() => {
     void testConnection();
     void loadSiteContent();
     void loadBatches();
     void loadApprovedReviews();
+    void loadGallery();
 
     const unsub = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
@@ -184,7 +300,7 @@ function LandingApp() {
     });
 
     return () => unsub();
-  }, [checkAdminRole, loadApprovedReviews, loadBatches, loadMyReviews, loadSiteContent]);
+  }, [checkAdminRole, loadApprovedReviews, loadBatches, loadGallery, loadMyReviews, loadSiteContent]);
 
   const { displayed: displayedBatches } = useMemo(() => partitionBatches(batches), [batches]);
 
@@ -256,6 +372,45 @@ function LandingApp() {
     }
   }, [activeDisplayedBatches, images, pdfGenerating, texts]);
 
+  if (pageView === 'gallery') {
+    return (
+      <>
+        <GalleryPage
+          brandName={texts.brandName || 'Soldier Unplugged'}
+          logoSrc={images.logo || '/assets/brochure/logo.png'}
+          photos={galleryPhotos}
+          loading={galleryLoading}
+          loadingMore={galleryLoadingMore}
+          hasMore={hasMoreGallery}
+          isAdmin={authReady && isAdmin}
+          onBack={backToHome}
+          onOpenAdmin={() => setAdminOpen(true)}
+          onLoadMore={() => void loadMoreGallery()}
+          onOpenLightbox={setLightboxAsset}
+        />
+        <LightboxModal asset={lightboxAsset} onClose={() => setLightboxAsset(null)} />
+        {adminOpen && isAdmin && user && (
+          <AdminPanel
+            open={adminOpen}
+            onClose={() => setAdminOpen(false)}
+            user={user}
+            batches={batches}
+            usingDefaultBatches={usingDefaultBatches}
+            galleryPhotos={galleryPhotos}
+            contentTexts={texts}
+            contentImages={images}
+            onBatchesChanged={handleBatchesChanged}
+            onGalleryChanged={setGalleryPhotos}
+            onContentSaved={handleContentSaved}
+            onPublicReviewsChanged={handlePublicReviewsChanged}
+            onDownloadPdf={() => void handleDownloadPdf()}
+            pdfGenerating={pdfGenerating}
+          />
+        )}
+      </>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#100B0A] text-[#F5F1EA]">
       <Navbar
@@ -288,6 +443,13 @@ function LandingApp() {
         <SocialAndJoin onOpenLightbox={setLightboxAsset} texts={texts} images={images} />
         <TrainingSection onOpenLightbox={setLightboxAsset} images={images} />
         <RulesAndMonkFamily onOpenLightbox={setLightboxAsset} texts={texts} images={images} />
+        <GallerySection
+          photos={galleryPhotos}
+          loading={galleryLoading}
+          hasMore={hasMoreGallery}
+          onOpenAllGallery={openAllGallery}
+          onOpenLightbox={setLightboxAsset}
+        />
         <ReviewsSection
           approvedReviews={approvedReviews}
           myReviews={myReviews}
@@ -335,9 +497,11 @@ function LandingApp() {
           user={user}
           batches={batches}
           usingDefaultBatches={usingDefaultBatches}
+          galleryPhotos={galleryPhotos}
           contentTexts={texts}
           contentImages={images}
           onBatchesChanged={handleBatchesChanged}
+          onGalleryChanged={setGalleryPhotos}
           onContentSaved={handleContentSaved}
           onPublicReviewsChanged={handlePublicReviewsChanged}
           onDownloadPdf={() => void handleDownloadPdf()}
