@@ -335,10 +335,12 @@ function LandingApp() {
 
   const { displayed: displayedBatches } = useMemo(() => partitionBatches(batches), [batches]);
 
-  const activeDisplayedBatches =
-    displayedBatches.length > 0 ? displayedBatches : DEFAULT_MANAGED_BATCHES;
+  const activeDisplayedBatches = usingDefaultBatches
+    ? DEFAULT_MANAGED_BATCHES
+    : displayedBatches;
 
-  const selectedBatch = useMemo(() => {
+  const selectedBatch: ManagedBatch | null = useMemo(() => {
+    if (activeDisplayedBatches.length === 0) return null;
     return (
       activeDisplayedBatches.find((b) => b.id === selectedBatchId) || activeDisplayedBatches[0]
     );

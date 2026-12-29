@@ -439,6 +439,16 @@ export async function generateBrochurePdf({
   doc.text('UPCOMING BATCHES', PAGE_W / 2, 218, { align: 'center' });
 
   const bGap = 4;
+  if (liveBatches.length === 0) {
+    doc.setFillColor(...CARD);
+    doc.setDrawColor(...BRASS);
+    doc.setLineWidth(0.35);
+    doc.roundedRect(MARGIN, 222, CONTENT_W, 25, 2, 2, 'FD');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(...BRASS);
+    doc.text('NEXT BATCH DATES TO BE ANNOUNCED SOON', PAGE_W / 2, 236, { align: 'center' });
+  }
   const count = Math.max(1, liveBatches.length);
   const bW = (CONTENT_W - bGap * (count - 1)) / count;
   liveBatches.forEach((b, idx) => {

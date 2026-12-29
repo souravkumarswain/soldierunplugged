@@ -22,7 +22,7 @@ import { SafeImage } from './SafeImage';
 import type { LightboxAsset } from './LightboxModal';
 
 interface TravelAndFooterProps {
-  selectedBatch: ManagedBatch;
+  selectedBatch: ManagedBatch | null;
   onOpenLightbox: (asset: LightboxAsset) => void;
   texts: Record<string, string>;
   images: Record<string, string>;
@@ -466,7 +466,9 @@ export function TravelAndFooter({
       <div className="md:hidden fixed bottom-0 inset-x-0 z-30 h-[54px] bg-[#100B0A]/95 backdrop-blur-md border-t border-white/15 grid grid-cols-2">
         <a
           href={`https://wa.me/${primaryWa}?text=${encodeURIComponent(
-            `Jai Hind! I want to check seat availability for ${selectedBatch.label} (${selectedBatch.dates}).`
+            selectedBatch
+              ? `Jai Hind! I want to check seat availability for ${selectedBatch.label} (${selectedBatch.dates}).`
+              : 'Jai Hind! I would like to inquire about upcoming batch dates.'
           )}`}
           target="_blank"
           rel="noopener noreferrer"
@@ -483,7 +485,7 @@ export function TravelAndFooter({
           }}
           className="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider bg-[#E5B352] text-[#100B0A] active:bg-[#F0C46C]"
         >
-          Enroll {selectedBatch.label}
+          {selectedBatch ? `Enroll ${selectedBatch.label}` : 'Enroll Now'}
         </a>
       </div>
 

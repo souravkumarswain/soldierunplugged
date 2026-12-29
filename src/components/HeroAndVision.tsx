@@ -5,7 +5,7 @@ import type { LightboxAsset } from './LightboxModal';
 
 interface HeroAndVisionProps {
   batches: ManagedBatch[];
-  selectedBatch: ManagedBatch;
+  selectedBatch: ManagedBatch | null;
   onSelectBatch: (batch: ManagedBatch) => void;
   onOpenLightbox: (asset: LightboxAsset) => void;
   texts: Record<string, string>;
@@ -104,39 +104,47 @@ export function HeroAndVision({
           {/* Interactive Batch Selector Strip (Full-width row) */}
           <div className="w-full">
             <p className="text-xs uppercase tracking-[0.12em] text-[#9A8D81] mb-2.5">
-              Select a batch to check seat availability
+              {batches.length > 0
+                ? 'Select a batch to check seat availability'
+                : 'Upcoming batch schedule'}
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl">
-              {batches.slice(0, 3).map((batch) => {
-                const isSelected = selectedBatch.id === batch.id;
-                return (
-                  <button
-                    key={batch.id}
-                    type="button"
-                    onClick={() => onSelectBatch(batch)}
-                    className={`text-left px-4 py-3.5 rounded transition-all duration-150 cursor-pointer border ${
-                      isSelected
-                        ? 'bg-[#251A16] border-[#E5B352] translate-y-[-1px]'
-                        : 'bg-[#181210]/90 border-[#E5B352]/25 hover:border-[#E5B352]/65'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-mono-num uppercase tracking-[0.12em] text-[#C9BFB4]">
-                        {batch.label}
-                      </span>
-                      {isSelected && (
-                        <span className="text-[11px] font-semibold uppercase tracking-wide text-[#E5B352]">
-                          Selected
+            {batches.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl">
+                {batches.slice(0, 3).map((batch) => {
+                  const isSelected = selectedBatch?.id === batch.id;
+                  return (
+                    <button
+                      key={batch.id}
+                      type="button"
+                      onClick={() => onSelectBatch(batch)}
+                      className={`text-left px-4 py-3.5 rounded transition-all duration-150 cursor-pointer border ${
+                        isSelected
+                          ? 'bg-[#251A16] border-[#E5B352] translate-y-[-1px]'
+                          : 'bg-[#181210]/90 border-[#E5B352]/25 hover:border-[#E5B352]/65'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-mono-num uppercase tracking-[0.12em] text-[#C9BFB4]">
+                          {batch.label}
                         </span>
-                      )}
-                    </div>
-                    <div className="font-display text-lg sm:text-xl font-semibold tracking-wide text-[#F5F1EA] mt-1 font-mono-num">
-                      {batch.dates}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+                        {isSelected && (
+                          <span className="text-[11px] font-semibold uppercase tracking-wide text-[#E5B352]">
+                            Selected
+                          </span>
+                        )}
+                      </div>
+                      <div className="font-display text-lg sm:text-xl font-semibold tracking-wide text-[#F5F1EA] mt-1 font-mono-num">
+                        {batch.dates}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="max-w-xl px-4 py-3.5 rounded bg-[#181210]/90 border border-[#E5B352]/25 text-sm text-[#C9BFB4]">
+                Next batch dates will be announced soon. Message us on WhatsApp to be notified first.
+              </div>
+            )}
           </div>
 
           {/* Primary CTAs + Direct WhatsApp Line */}
@@ -150,12 +158,14 @@ export function HeroAndVision({
                 }}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-bold uppercase tracking-[0.08em] bg-[#E5B352] text-[#100B0A] rounded hover:bg-[#F0C46C] transition-colors whitespace-nowrap shrink-0"
               >
-                Enroll {selectedBatch.label}
+                {selectedBatch ? `Enroll ${selectedBatch.label}` : 'Enroll Now'}
                 <ArrowRight className="w-4 h-4" />
               </a>
               <a
                 href={`https://wa.me/${waPrimary}?text=${encodeURIComponent(
-                  `Jai Hind! I would like to check seat availability for ${selectedBatch.label} (${selectedBatch.dates}).`
+                  selectedBatch
+                    ? `Jai Hind! I would like to check seat availability for ${selectedBatch.label} (${selectedBatch.dates}).`
+                    : 'Jai Hind! I would like to inquire about upcoming batch dates.'
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"

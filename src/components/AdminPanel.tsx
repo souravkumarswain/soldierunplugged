@@ -13,7 +13,7 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import {
-  Archive,
+  Ban,
   Bell,
   CalendarPlus,
   Check,
@@ -112,6 +112,7 @@ export function AdminPanel({
   const [datesDisplay, setDatesDisplay] = useState('');
   const [duration, setDuration] = useState('21 Days Residential');
   const [editingBatchId, setEditingBatchId] = useState<string | null>(null);
+  const [confirmDeleteBatchId, setConfirmDeleteBatchId] = useState<string | null>(null);
 
   // Notice Board form state
   const [noticeTitle, setNoticeTitle] = useState('');
@@ -152,6 +153,7 @@ export function AdminPanel({
     setDraftImages(contentImages);
     setError('');
     setNotice('');
+    setConfirmDeleteBatchId(null);
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -234,28 +236,34 @@ export function AdminPanel({
     setDatesDisplay('');
     setDuration('21 Days Residential');
     setEditingBatchId(null);
+    setConfirmDeleteBatchId(null);
+  };
+
+  const persistBatchSet = async (nextList: ManagedBatch[]) => {
+    const persisted: ManagedBatch[] = [];
+    for (const b of nextList) {
+      await setDoc(doc(db, 'batches', b.id), {
+        batchNumber: b.batchNumber,
+        label: b.label,
+        dates: b.dates,
+        startDate: b.startDate,
+        endDate: b.endDate,
+        duration: b.duration,
+        archived: b.archived,
+        createdBy: callerEmail,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      persisted.push({ ...b, isDefaultFallback: false });
+    }
+    return persisted;
   };
 
   const handleImportDefaults = async () => {
     setBusy(true);
     setError('');
     try {
-      const created: ManagedBatch[] = [];
-      for (const b of DEFAULT_MANAGED_BATCHES) {
-        await setDoc(doc(db, 'batches', b.id), {
-          batchNumber: b.batchNumber,
-          label: b.label,
-          dates: b.dates,
-          startDate: b.startDate,
-          endDate: b.endDate,
-          duration: b.duration,
-          archived: false,
-          createdBy: callerEmail,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-        created.push({ ...b, isDefaultFallback: false });
-      }
+      const created = await persistBatchSet(DEFAULT_MANAGED_BATCHES);
       onBatchesChanged(created);
       showSuccess('Imported brochure Batches 45, 46, and 47 into database.');
     } catch (err) {
@@ -284,7 +292,16 @@ export function AdminPanel({
 
     setBusy(true);
     try {
-      if (editingBatchId && !usingDefaultBatches) {
+      if (editingBatchId && usingDefaultBatches) {
+        const updatedDefaults = DEFAULT_MANAGED_BATCHES.map((b) =>
+          b.id === editingBatchId
+            ? { ...b, batchNumber: num, label, dates: formattedDates, startDate, endDate, duration: dur }
+            : b
+        );
+        const persisted = await persistBatchSet(updatedDefaults);
+        onBatchesChanged(persisted);
+        showSuccess(`${label} updated.`);
+      } else if (editingBatchId) {
         await updateDoc(doc(db, 'batches', editingBatchId), {
           batchNumber: num,
           label,
@@ -339,21 +356,32 @@ export function AdminPanel({
     }
   };
 
-  const handleToggleArchiveBatch = async (batch: ManagedBatch) => {
-    if (batch.isDefaultFallback) {
-      setError('Click "Load Brochure Batches" first to edit or archive default batches.');
-      return;
-    }
+  const handleToggleCancelBatch = async (batch: ManagedBatch) => {
     setBusy(true);
+    setError('');
+    const nextArchived = !batch.archived;
     try {
-      await updateDoc(doc(db, 'batches', batch.id), {
-        archived: !batch.archived,
-        updatedAt: serverTimestamp(),
-      });
-      onBatchesChanged(
-        batches.map((b) => (b.id === batch.id ? { ...b, archived: !batch.archived } : b))
+      if (batch.isDefaultFallback || usingDefaultBatches) {
+        const updatedDefaults = DEFAULT_MANAGED_BATCHES.map((b) =>
+          b.id === batch.id ? { ...b, archived: nextArchived } : b
+        );
+        const persisted = await persistBatchSet(updatedDefaults);
+        onBatchesChanged(persisted);
+      } else {
+        await updateDoc(doc(db, 'batches', batch.id), {
+          archived: nextArchived,
+          updatedAt: serverTimestamp(),
+        });
+        onBatchesChanged(
+          batches.map((b) => (b.id === batch.id ? { ...b, archived: nextArchived } : b))
+        );
+      }
+      setConfirmDeleteBatchId(null);
+      showSuccess(
+        nextArchived
+          ? `${batch.label} cancelled and removed from the live website.`
+          : `${batch.label} restored to the schedule.`
       );
-      showSuccess(batch.archived ? `${batch.label} restored to queue.` : `${batch.label} archived.`);
     } catch (err) {
       setError('Could not update batch status.');
       handleFirestoreError(err, OperationType.UPDATE, `batches/${batch.id}`);
@@ -363,17 +391,22 @@ export function AdminPanel({
   };
 
   const handleDeleteBatch = async (batch: ManagedBatch) => {
-    if (batch.isDefaultFallback) {
-      setError('Click "Load Brochure Batches" first to manage default batches.');
-      return;
-    }
     setBusy(true);
+    setError('');
     try {
-      await deleteDoc(doc(db, 'batches', batch.id));
-      onBatchesChanged(batches.filter((b) => b.id !== batch.id));
-      showSuccess(`${batch.label} deleted.`);
+      if (batch.isDefaultFallback || usingDefaultBatches) {
+        const remainingDefaults = DEFAULT_MANAGED_BATCHES.filter((b) => b.id !== batch.id);
+        const persisted = await persistBatchSet(remainingDefaults);
+        onBatchesChanged(persisted);
+      } else {
+        await deleteDoc(doc(db, 'batches', batch.id));
+        onBatchesChanged(batches.filter((b) => b.id !== batch.id));
+      }
+      if (editingBatchId === batch.id) resetBatchForm();
+      setConfirmDeleteBatchId(null);
+      showSuccess(`${batch.label} permanently removed.`);
     } catch (err) {
-      setError('Could not delete batch.');
+      setError('Could not remove batch.');
       handleFirestoreError(err, OperationType.DELETE, `batches/${batch.id}`);
     } finally {
       setBusy(false);
@@ -731,68 +764,112 @@ export function AdminPanel({
   const pendingReviewsCount = allReviews.filter((r) => r.status === 'pending').length;
   const filteredReviews = allReviews.filter((r) => r.status === reviewFilter);
 
-  const renderBatchRow = (b: ManagedBatch, badge: string, accent: string) => (
-    <div
-      key={b.id}
-      className="hairline-card rounded-lg p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-    >
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-mono-num font-bold text-[#F5F1EA]">{b.label}</span>
-          <span className="text-[#9A8D81]">·</span>
-          <span className={`font-semibold uppercase tracking-wide ${accent}`}>{badge}</span>
-          <span className="text-[#9A8D81]">·</span>
-          <span className="font-mono-num text-[#C9BFB4]">
-            {b.startDate} → {b.endDate}
-          </span>
+  const renderBatchRow = (b: ManagedBatch, badge: string, accent: string) => {
+    const confirmingDelete = confirmDeleteBatchId === b.id;
+    return (
+      <div
+        key={b.id}
+        className={`hairline-card rounded-lg p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+          b.archived ? 'opacity-80 border-[#821D2A]/40' : ''
+        }`}
+      >
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className={`font-mono-num font-bold ${b.archived ? 'text-[#C9BFB4] line-through' : 'text-[#F5F1EA]'}`}>
+              {b.label}
+            </span>
+            <span className="text-[#9A8D81]">·</span>
+            <span className={`font-semibold uppercase tracking-wide ${accent}`}>{badge}</span>
+            <span className="text-[#9A8D81]">·</span>
+            <span className="font-mono-num text-[#C9BFB4]">
+              {b.startDate} → {b.endDate}
+            </span>
+          </div>
+          <div className={`text-sm font-medium mt-1 ${b.archived ? 'text-[#9A8D81]' : 'text-[#E5B352]'}`}>
+            {b.dates} <span className="text-[#9A8D81] font-normal">({b.duration})</span>
+          </div>
         </div>
-        <div className="text-sm text-[#E5B352] font-medium mt-1">
-          {b.dates} <span className="text-[#9A8D81] font-normal">({b.duration})</span>
-        </div>
-      </div>
 
-      <div className="flex items-center gap-2 shrink-0">
-        {!b.isDefaultFallback && (
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                setEditingBatchId(b.id);
-                setBatchNumber(b.batchNumber);
-                setStartDate(b.startDate);
-                setEndDate(b.endDate);
-                setDatesDisplay(b.dates);
-                setDuration(b.duration);
-              }}
-              className="px-2.5 py-1.5 text-xs font-semibold rounded bg-[#211916] border border-white/15 text-[#F5F1EA] hover:border-[#E5B352] cursor-pointer"
-            >
-              Edit
-            </button>
-            <button
-              type="button"
-              onClick={() => handleToggleArchiveBatch(b)}
-              disabled={busy}
-              className="p-1.5 rounded bg-[#211916] border border-white/15 text-[#C9BFB4] hover:text-[#E5B352] cursor-pointer"
-              title={b.archived ? 'Restore batch' : 'Archive batch'}
-              aria-label={b.archived ? 'Restore batch' : 'Archive batch'}
-            >
-              <Archive className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDeleteBatch(b)}
-              disabled={busy}
-              className="p-1.5 rounded bg-[#211916] border border-white/15 text-[#C9BFB4] hover:text-[#F87171] cursor-pointer"
-              title="Delete batch"
-              aria-label="Delete batch"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
-          </>
-        )}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {confirmingDelete ? (
+            <>
+              <span className="text-xs text-[#FCA5A5] font-medium">Remove permanently?</span>
+              <button
+                type="button"
+                onClick={() => void handleDeleteBatch(b)}
+                disabled={busy}
+                className="px-2.5 py-1.5 text-xs font-bold rounded bg-[#821D2A] text-[#F5F1EA] hover:bg-[#A12435] disabled:opacity-50 cursor-pointer"
+              >
+                Yes, Remove
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteBatchId(null)}
+                disabled={busy}
+                className="px-2.5 py-1.5 text-xs font-semibold rounded bg-[#211916] border border-white/15 text-[#C9BFB4] hover:text-[#F5F1EA] cursor-pointer"
+              >
+                Keep
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingBatchId(b.id);
+                  setBatchNumber(b.batchNumber);
+                  setStartDate(b.startDate);
+                  setEndDate(b.endDate);
+                  setDatesDisplay(b.dates);
+                  setDuration(b.duration);
+                  setConfirmDeleteBatchId(null);
+                }}
+                disabled={busy}
+                className="px-2.5 py-1.5 text-xs font-semibold rounded bg-[#211916] border border-white/15 text-[#F5F1EA] hover:border-[#E5B352] disabled:opacity-50 cursor-pointer"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleToggleCancelBatch(b)}
+                disabled={busy}
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded border disabled:opacity-50 cursor-pointer transition-colors ${
+                  b.archived
+                    ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/50'
+                    : 'bg-[#251517] border-[#821D2A]/70 text-[#FCA5A5] hover:bg-[#821D2A]/40'
+                }`}
+                title={b.archived ? 'Restore batch to schedule' : 'Cancel this batch'}
+                aria-label={b.archived ? `Restore ${b.label}` : `Cancel ${b.label}`}
+              >
+                {b.archived ? (
+                  <>
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Restore
+                  </>
+                ) : (
+                  <>
+                    <Ban className="w-3.5 h-3.5" />
+                    Cancel
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteBatchId(b.id)}
+                disabled={busy}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded bg-[#211916] border border-white/15 text-[#C9BFB4] hover:text-[#F87171] hover:border-[#F87171]/50 disabled:opacity-50 cursor-pointer"
+                title="Remove batch permanently"
+                aria-label={`Remove ${b.label}`}
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Remove
+              </button>
+            </>
+          )}
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div
@@ -854,7 +931,7 @@ export function AdminPanel({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="px-4 sm:px-6 py-2.5 bg-[#140F0D] border-b border-white/10 flex items-center gap-2 overflow-x-auto shrink-0">
+        <div className="theme-scroll px-4 sm:px-6 py-2.5 bg-[#140F0D] border-b border-white/10 flex items-center gap-2 overflow-x-auto shrink-0">
           {(
             [
               { id: 'batches', label: 'Batches & Queue' },
@@ -903,7 +980,7 @@ export function AdminPanel({
         )}
 
         {/* Scrollable Content Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+        <div className="theme-scroll flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
           {/* TAB 1: BATCHES & QUEUE */}
           {tab === 'batches' && (
             <div className="space-y-6">
@@ -1055,11 +1132,15 @@ export function AdminPanel({
               {pastOrArchived.length > 0 && (
                 <div className="space-y-3">
                   <h3 className="text-xs uppercase tracking-[0.14em] text-[#9A8D81] font-semibold">
-                    Past / Archived ({pastOrArchived.length})
+                    Cancelled / Past / Archived ({pastOrArchived.length})
                   </h3>
                   <div className="space-y-2">
                     {pastOrArchived.map((b) =>
-                      renderBatchRow(b, b.archived ? 'Archived' : 'Completed', 'text-[#9A8D81]')
+                      renderBatchRow(
+                        b,
+                        b.archived ? 'Cancelled' : 'Completed',
+                        b.archived ? 'text-[#FCA5A5]' : 'text-[#9A8D81]'
+                      )
                     )}
                   </div>
                 </div>

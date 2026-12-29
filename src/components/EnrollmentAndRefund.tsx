@@ -7,7 +7,7 @@ import type { LightboxAsset } from './LightboxModal';
 
 interface EnrollmentAndRefundProps {
   batches: ManagedBatch[];
-  selectedBatch: ManagedBatch;
+  selectedBatch: ManagedBatch | null;
   onSelectBatch: (batch: ManagedBatch) => void;
   onOpenLightbox: (asset: LightboxAsset) => void;
   texts: Record<string, string>;
@@ -59,7 +59,10 @@ export function EnrollmentAndRefund({
   const buildMessage = () => {
     const cleanName = candidateName.trim() || '[Candidate Name]';
     const cleanPhone = candidatePhone.trim() || '[WhatsApp Number]';
-    return `Jai Hind Sir! I am genuinely interested in enrolling for ${selectedBatch.label} (${selectedBatch.dates}).\nName: ${cleanName}\nWhatsApp: ${cleanPhone}\nKindly check seat availability and reach out to me personally for the next steps.`;
+    const batchText = selectedBatch
+      ? `${selectedBatch.label} (${selectedBatch.dates})`
+      : 'the next upcoming batch';
+    return `Jai Hind Sir! I am genuinely interested in enrolling for ${batchText}.\nName: ${cleanName}\nWhatsApp: ${cleanPhone}\nKindly check seat availability and reach out to me personally for the next steps.`;
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -268,22 +271,28 @@ export function EnrollmentAndRefund({
                 <span className="block text-xs uppercase tracking-wider text-[#C9BFB4] mb-1.5">
                   Preferred Batch
                 </span>
-                <div className="grid grid-cols-3 gap-2">
-                  {displayedBatches.map((batch) => (
-                    <button
-                      key={batch.id}
-                      type="button"
-                      onClick={() => onSelectBatch(batch)}
-                      className={`py-2.5 px-2 text-xs font-mono-num font-semibold rounded border transition-colors cursor-pointer ${
-                        selectedBatch.id === batch.id
-                          ? 'bg-[#251A16] border-[#E5B352] text-[#E5B352]'
-                          : 'bg-[#100B0A] border-white/15 text-[#C9BFB4] hover:border-white/30'
-                      }`}
-                    >
-                      {batch.label}
-                    </button>
-                  ))}
-                </div>
+                {displayedBatches.length > 0 ? (
+                  <div className="grid grid-cols-3 gap-2">
+                    {displayedBatches.map((batch) => (
+                      <button
+                        key={batch.id}
+                        type="button"
+                        onClick={() => onSelectBatch(batch)}
+                        className={`py-2.5 px-2 text-xs font-mono-num font-semibold rounded border transition-colors cursor-pointer ${
+                          selectedBatch?.id === batch.id
+                            ? 'bg-[#251A16] border-[#E5B352] text-[#E5B352]'
+                            : 'bg-[#100B0A] border-white/15 text-[#C9BFB4] hover:border-white/30'
+                        }`}
+                      >
+                        {batch.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="py-2.5 px-3 text-xs rounded border border-white/15 bg-[#100B0A] text-[#9A8D81]">
+                    Dates to be announced soon
+                  </div>
+                )}
               </div>
 
               <div>
